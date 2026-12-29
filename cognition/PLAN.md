@@ -8,3 +8,7 @@ Base commit 6daf19e. Keep V8 frozen. Exercise the real Lofi checkpoint, the port
 4. Leave a gap in a concept chain, make evidence available in a local reading queue, and give no further input. Compare active and paused sessions, actual neural updates and any unsolicited answers. Check whether disabling replay changes slow-only retention. No user data or external reading.
 5. In eight unfamiliar islands allow 256 actions each under curiosity, uniform random actions and disabled memory. Test frozen plans from eight starts, then change the layout and repeat. The planner may inspect remembered transitions only. Keep simulation, rewards and time budgets identical. Count failed routes and abstentions.
 6. Verify offline operation, mobile layout, pause, resumption, saved state, and existing V8 tests. Record failures and scope. No inference of sentience or broad intelligence from these tasks.
+
+## Additional grounding tests
+
+Give the agent a simple simulated body and objects with hidden physical parameters. The language and similarity paths may use only observations encoded in the neural population. Withhold contact with a test object. Try renaming, replacing, changing actuator capacity, disconnecting sensory memory and swapping the learned word labels. Measure a tentative prediction before acting and the observation afterwards, including deceptive visual twins. Report what is directly simulated, supplied, learned, or predicted.
