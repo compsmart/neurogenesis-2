@@ -1,9 +1,12 @@
 {
   "name": "neurogenesis-2",
-  "version": "9.0.0",
+  "version": "10.0.0",
   "private": true,
   "description": "Lofi brain: a small spiking brain that learns from single sentences, asks its own questions, sleeps, and grows new cells",
   "scripts": {
+    "v10:build": "python senses/build.py",
+    "v10:bench": "node senses/evaluate.cjs",
+    "v10:browser": "node senses/browser.cjs",
     "v9": "node cognition/live.cjs",
     "v9:build": "python cognition/build.py",
     "v9:test": "node cognition/embodied.cjs && node cognition/transfer.cjs && node cognition/evaluate.cjs",

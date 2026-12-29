@@ -1,4 +1,14 @@
-# NeuroGenesis V9 · Living lab
+# NeuroGenesis V10 · Browser senses
+
+[Try a lesson and reproduce the tests](senses/README.md) · [Evaluation plan](senses/PLAN.md) · [Every prediction](senses/results/media.json) · [Page companion](senses/extension)
+
+Run `npm start` and open [V10](http://127.0.0.1:8080/v10.html), or run `npm run v10:build` to create a standalone local HTML lab and the optional browser companion. The pretrained vision encoder and 112 sensory examples are included. No model service or API key is needed.
+
+Drop in a picture or short clip, select an object, teach a name and ask “Is it an animal?” For a web lesson, share a public tab or load a snapshot with text, layout, captions and computed CSS. Review labels before learning them. The Code & CSS panel lets you see the effect of changing a style.
+
+V10 paired one cat and one dog with pretrained MobileNet features and classified **68 of 80** other pet photos correctly. Native colour and edges alone got **40 of 80**. With 20 examples of each species the two paths got 70 and 38 respectively. The sound path recognised 49 of 64 four-way spoken commands from new speakers. The small fixed comparisons measure transfer within a narrow set of labels. A picture outside the course can still match an animal.
+
+## NeuroGenesis V9 · Living lab
 
 [Experiments and setup](cognition/README.md) · [V8 vs V9 conversation](cognition/results/conversation.json) · [Gymnasium training](cognition/gym_train.py) · [Prediction tests](cognition/results/transfer.json)
 
