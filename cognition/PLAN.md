@@ -1,0 +1,10 @@
+# V9 evaluation plan
+
+Base commit 6daf19e. Keep V8 frozen. Exercise the real Lofi checkpoint, the portable learned population, and the same V9 modules in Node and the browser. No cloud language service or training on the answers to the probes. All names and questions are synthetic.
+
+1. Repeat V8's 16-noun probe and 33-turn conversation. These are known regressions, so report them separately from new trials. Keep the original V8 evidence.
+2. In a fresh session use new subjects and vary the requested class. Test elliptical references with an intervening parent noun, a world action, competing subjects, clarification, a pending question and a short answer. Compare against a most-recent-noun rule and a disabled working memory. Test whether misleading questions can write memories. Probe unseen combinations of wording and demonstrate acquisition of a new wording with different nouns at test.
+3. Correct the middle of a learned chain. Query a property inherited through that chain, ask for an explanation, and recall the earlier version. Test a cycle, missing evidence, disagreement and a question the program cannot answer. Save, restart and compare.
+4. Leave a gap in a concept chain, make evidence available in a local reading queue, and give no further input. Compare active and paused sessions, actual neural updates and any unsolicited answers. Check whether disabling replay changes slow-only retention. No user data or external reading.
+5. In eight unfamiliar islands allow 256 actions each under curiosity, uniform random actions and disabled memory. Test frozen plans from eight starts, then change the layout and repeat. The planner may inspect remembered transitions only. Keep simulation, rewards and time budgets identical. Count failed routes and abstentions.
+6. Verify offline operation, mobile layout, pause, resumption, saved state, and existing V8 tests. Record failures and scope. No inference of sentience or broad intelligence from these tasks.
