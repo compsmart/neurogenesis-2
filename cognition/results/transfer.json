@@ -1,0 +1,60 @@
+{
+  "trainingRows": 160,
+  "rules": [
+    {
+      "p": 3,
+      "t": 0.0005203182716385091,
+      "below": true,
+      "correct": 80,
+      "n": 80
+    },
+    {
+      "p": 3,
+      "t": 0.000980475399914456,
+      "below": true,
+      "correct": 80,
+      "n": 80
+    }
+  ],
+  "within": {
+    "n": 400,
+    "correct": 398,
+    "mass": 308,
+    "nearest": 373,
+    "alwaysSink": 215,
+    "floats": 185,
+    "errors": [
+      [
+        7,
+        66,
+        284,
+        0,
+        1
+      ],
+      [
+        7,
+        66,
+        283,
+        0,
+        1
+      ]
+    ]
+  },
+  "outside": {
+    "n": 400,
+    "correct": 399,
+    "mass": 249,
+    "nearest": 375,
+    "alwaysSink": 227,
+    "floats": 173,
+    "errors": [
+      [
+        7,
+        76,
+        437,
+        0,
+        1
+      ]
+    ]
+  }
+}

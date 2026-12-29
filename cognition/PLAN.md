@@ -12,3 +12,7 @@ Base commit 6daf19e. Keep V8 frozen. Exercise the real Lofi checkpoint, the port
 ## Additional grounding tests
 
 Give the agent a simple simulated body and objects with hidden physical parameters. The language and similarity paths may use only observations encoded in the neural population. Withhold contact with a test object. Try renaming, replacing, changing actuator capacity, disconnecting sensory memory and swapping the learned word labels. Measure a tentative prediction before acting and the observation afterwards, including deceptive visual twins. Report what is directly simulated, supplied, learned, or predicted.
+
+## Follow-up after deceptive twins
+
+The first analogue failed on 24 deliberately deceptive twins. For a separate experiment, use only previous observations to fit a threshold over mass divided by size raised to an integer power from 0 through 4. Fit independently for spheres and blocks. Compare against mass alone and nearest measured objects, using the same small training course. Use 160 training objects and 400 fresh probes. Include a harder test outside the size range. Generate masses independently of the material class. The model receives measured shape, size and mass, then predicts before immersion. Count every error.

@@ -4,9 +4,13 @@
 'use strict';
 const B=typeof module==='object'?require('../bio8'):root.Bio;
 const cue=(s,a)=>200000+s*6+a;
-const rand=seed=>()=>{
+const rand=seed=>{
+  const next=()=>{
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   return seed/4294967296;
+  };
+  next.state=()=>seed;
+  return next;
 };
 function island(seed){
   const r=rand(seed), shuffle=a=>{
@@ -56,6 +60,11 @@ class Voyager {
     this.lab=lab;this.rng=rand(seed);this.visited=new Set();this.hunger=0;
     this.meals=0;this.steps=0;this.surprises=0;this.choices=[];this.tour=[];this.last=[];
     this.trail=[0];this.task=null;
+  }
+  relocate(seed,forget=false){
+    this.seed=seed;this.lab.env=island(seed);this.lab.state=0;
+    this.trail=[0];this.last=[];this.visited.clear();this.choices=[];
+    if(forget)this.lab.known.clear();
   }
   graph(){
     const g=new Map();

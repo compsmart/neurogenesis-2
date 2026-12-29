@@ -1,0 +1,91 @@
+{
+  "regression": {
+    "learned": 16,
+    "explicit": 16,
+    "pronoun": 16,
+    "paraphrase": 16,
+    "falseAffirmation": 0
+  },
+  "active": {
+    "n": 12,
+    "taught": 12,
+    "interrupted": 12,
+    "nearestNoun": 0,
+    "auxiliary": 12,
+    "clarified": 12,
+    "resolved": 12,
+    "wrongWrite": 0
+  },
+  "disabled": {
+    "n": 12,
+    "taught": 12,
+    "interrupted": 0,
+    "nearestNoun": 0,
+    "auxiliary": 12,
+    "clarified": 0,
+    "resolved": 0,
+    "wrongWrite": 0
+  },
+  "worlds": {
+    "curious": [
+      64,
+      1,
+      64
+    ],
+    "random": [
+      56,
+      0,
+      36
+    ],
+    "silent": [
+      0,
+      0,
+      0
+    ]
+  },
+  "sleep": {
+    "replayed": 10,
+    "disabled": 0
+  },
+  "quiet": {
+    "initial": {
+      "clock": 0,
+      "lofi": 6654126,
+      "episodes": 0,
+      "solved": 0,
+      "queue": 3
+    },
+    "paused": {
+      "clock": 0,
+      "lofi": 6654126,
+      "episodes": 0,
+      "solved": 0,
+      "queue": 3
+    },
+    "awake": {
+      "clock": 120,
+      "lofi": 6654889,
+      "episodes": 2,
+      "solved": 1,
+      "queue": 0
+    },
+    "question": "I don’t know yet. What is a vorla?",
+    "unsolicited": [
+      {
+        "who": "Follow-up",
+        "text": "I can answer the earlier question about vorla now. Yes. A vorla is a robin. A robin is a bird. A bird can fly.",
+        "turn": 1,
+        "clock": 12
+      },
+      {
+        "who": "Question",
+        "text": "What is an instrument?",
+        "turn": 1,
+        "clock": 100
+      }
+    ],
+    "nativeReplay": 6,
+    "shortBound": true,
+    "restored": "Yes. A vorla is a robin. A robin is a bird. A bird can fly."
+  }
+}

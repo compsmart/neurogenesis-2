@@ -6,9 +6,10 @@ const L=node?require('./language'):root.V9Language;
 const M=node?require('./memory'):root.V9Memory;
 const I=node?require('./island'):root.V9Island;
 const {article,cap}=M;
+const O=node?require('./objects'):root.V9Objects;
 const readings='A dolphin is a mammal. A dolphin can swim. A dolphin lives in an ocean. A puffin is a bird. A puffin can fly. A cello is an instrument. A panda is a mammal. A panda lives in a forest.';
-const queries={define:'class',check:'class',can:'ability',skill:'ability',where:'home',located:'home',has:'possess',parts:'possess'};
-const teaching=new Set(['class','home','ability','negative','possess','alias']);
+const queries={quality:'trait',coloured:'colour',define:'class',check:'class',can:'ability',skill:'ability',where:'home',located:'home',has:'possess',parts:'possess'};
+const teaching=new Set(['trait','colour','class','home','ability','negative','possess','alias']);
 const isQuestion=s=>/\?\s*$/.test(s);
 const location=s=>B.places[s%9];
 const simplify=q=>({intent:q.intent,x:q.x,y:q.y});
@@ -17,11 +18,13 @@ class Mind {
   static async open(pop,Brain,lobe,options={}){
     return new Mind(await B.Lab.open(pop,Brain,lobe),options);
   }
-  constructor(lab,{working=true,train=true,replay=true}={}){
+  constructor(lab,{working=true,train=true,replay=true,gym=node?require('./gym.json'):null}={}){
     this.lab=lab;
     this.lang=new L.Language(lab.net,train);
     lab.net.sleep();
     this.memory=new M.Memory(lab);
+    this.objects=new O.Objects(lab,gym);
+    this.memory.objects=this.objects;
     this.world=new I.Voyager(lab);
     this.focus=new L.Focus();this.working=working;
     this.autoReplay=replay;
@@ -58,7 +61,7 @@ class Mind {
     const report={accepted:0,skipped:[]};
     for(const line of parts){
       const p=this.lang.parse(line);
-      if(isQuestion(line)||!p||L.ref(p.x)||!teaching.has(p.intent)||p.intent==='alias'){
+      if(isQuestion(line)||!p||L.ref(p.x)||!teaching.has(p.intent)||p.intent==='alias'||this.objects.names.includes(p.x)){
         report.skipped.push(line);continue;
       }
       this.shelf.push({line,...simplify(p)});report.accepted++;
@@ -72,7 +75,10 @@ class Mind {
     const [item]=this.shelf.splice(Math.max(0,index),1);
     const p=this.lang.parse(item.line);
     if(!p||!teaching.has(p.intent)||p.intent!==item.intent||p.x!==item.x||p.y!==item.y)return;
-    const result=this.memory.write(p.intent,p.x,p.y,'reading',this.clock,this.turn);
+    const channel=this.objects.visual.read(B.code('visual '+p.y));
+    let kind=p.intent==='class'&&channel>=0&&channel<100?'colour':p.intent;
+    if(kind==='class' && / is [a-z]+$/i.test(item.line))kind='trait';
+    const result=this.memory.write(kind,p.x,p.y,'reading',this.clock,this.turn);
     if(result.error){
       this.stats.rejected++;this.event('Review',result.error);
     }else{
@@ -134,10 +140,22 @@ class Mind {
       if(q){this.say(q,'Question');return;}
     }
     if(this.autoReplay && this.clock%60===0){this.settle();return;}
+    if(this.objects.auto){
+      const job=this.objects.next();
+      if(job){
+        this.objects.sense(job.x,job.action);
+        this.event(this.objects.last.changed?'Prediction error':'Discovering',job.action+' '+job.x+' · '+this.objects.measure(job.x,{look:'shape',lift:'lift',push:'roll',dip:'float'}[job.action]));
+        return;
+      }
+    }
     this.phase='Listening';
   }
   resolve(q){
     const kind=queries[q.intent];
+    if(q.intent==='define'){
+      const links=this.memory.chain(q.x).concat(this.memory.properties(q.x));
+      return {links,answer:links.length?'known':'unknown'};
+    }
     if(q.intent==='skill'||q.intent==='parts'){
       const possible=[...this.memory.attributes[kind]].map(y=>this.memory.infer(kind,q.x,y))
         .filter(r=>r.answer==='yes');
@@ -194,13 +212,18 @@ class Mind {
   }
   why(){
     const last=this.lastAnswer;
+    if(last?.type==='object'){
+      const actions=this.objects.history.filter(h=>h.x===last.x).map(h=>h.action);
+      return actions.length?'I tested '+last.x+' using '+[...new Set(actions)].join(', ')+'. '+this.objects.describe(last.x):'I need measurements first.';
+    }
+    if(last?.type==='comparison')return this.objects.compare(last.x,last.y);
     if(last?.type==='route')return this.describeRoute();
     if(last?.type==='fact'){
       const result=this.resolve(last.query);
       if(result.answer==='unknown')return 'I’m missing a link. '+this.explain(result);
       const origin=result.links.map(e=>{
         const source=this.memory.episodes.filter(a=>a.k===e.k).at(-1);
-        return !source?'the initial course':source.origin==='reading'?'reading at tick '+source.clock:'turn '+source.turn;
+        return e.percept?'direct observation':!source?'the initial course':source.origin==='reading'?'reading at tick '+source.clock:'turn '+source.turn;
       });
       return this.memory.format(result.links)+' My evidence comes from '+[...new Set(origin)].join(' and ')+'.';
     }
@@ -233,11 +256,15 @@ class Mind {
       if(!this.lastQuery)return this.answer({intent:'define',x:p.x});
       return this.answer({...this.lastQuery,x:p.x});
     }
+    if(p.intent==='class'&&this.objects.visual.read(B.code('visual '+p.y))>=0&&this.objects.visual.read(B.code('visual '+p.y))<100)p={...p,intent:'colour'};
+    if(p.intent==='check'&&this.objects.visual.read(B.code('visual '+p.y))>=0&&this.objects.visual.read(B.code('visual '+p.y))<100)p={...p,intent:'coloured'};
     if(p.intent==='history')return this.recallPast(p.x);
     if(p.intent==='compare'){
       this.bind(p.x,p.y);
-      return [p.x,p.y].map(x=>this.memory.format(this.memory.chain(x))||'I need a definition for '+x+'.').join(' ');
+      return this.memory.compare(p.x,p.y);
     }
+    if(teaching.has(p.intent)&&this.objects.names.includes(p.x)&&['colour','class'].includes(p.intent))
+      return 'I use my sensors for that object. Try “inspect '+p.x+'”.';
     if(teaching.has(p.intent))return question?'Please confirm a fact with a statement. I haven’t stored that question.':this.teach(p);
     if(p.intent==='lacks')return 'I can record an exception to an ability, but I need a positive class definition.';
     if(queries[p.intent])return this.answer(p);
@@ -274,7 +301,7 @@ class Mind {
       const stored=this.memory.lookup('name','speaker');
       return stored?'Your name is '+cap(stored.y)+'.':'What should I call you? Try “My name is Sam”.';
     }
-    if(/^where are you( now)?$/.test(s))return 'I’m at the '+location(this.lab.state)+'.';
+    if(/^where are you( now)?$/.test(s)){this.lastAnswer={type:'route'};return 'I’m at the '+location(this.lab.state)+'.';}
     if(/^(where were you before|where did you go)$/.test(s))
       return this.world.trail.length>1?'My recent stops were '+this.world.trail.slice(-6).map(i=>B.places[i]).join(' → ')+'.':'I started at the harbour.';
     if(s==='go back'||s==='go back to the previous place'){
@@ -289,9 +316,25 @@ class Mind {
       if(!paths.length)return 'I can’t predict a route to the food yet.';
       return 'My best remembered route to food uses '+paths[0].path.map(i=>B.actions[i]).join(' → ')+'.';
     }
+    if(this.pick){
+      const choice=L.tokens(s).join(' ');
+      const selected=this.pick.includes(choice);
+      this.pick=null;
+      if(selected){this.objects.selected=choice;this.bind(choice);return 'Selected '+cap(choice)+'.';}
+    }
+    const observation=this.objects.handle(s,this);
+    if(observation!==null)return observation;
     const command=B.interpret(this.lab.net,s.replace(/^go to /,'visit '));
     if(command&&!question)return this.go(command.goals,command.action);
-    const p=this.lang.parse(s.replace(/^(actually|correction) /,''));
+    let p=this.lang.parse(s.replace(/^(actually|correction) /,''));
+    if(p && ['class','check'].includes(p.intent)){
+      const channel=this.objects.visual.read(B.code('visual '+p.y));
+      const knownColour=channel>=0&&channel<100;
+      if(!knownColour && p.intent==='class' && !/ is (?:an?|the) /.test(s) &&
+          !/ (?:kind of|type of|classified as|belongs to) /.test(s))p={...p,intent:'trait'};
+      if(!knownColour && p.intent==='check' && this.memory.attributes.trait.has(p.y) &&
+          !s.endsWith(' a '+p.y) && !s.endsWith(' an '+p.y))p={...p,intent:'quality'};
+    }
     if(p)return this.process(p,question);
     const short=/^(?:an? )?([a-z]{1,16})$/.exec(s);
     if(this.pending && short && !question && L.valid(short[1]) && !L.ref(short[1]) && !['hello','hi','hey','fine','good','great','nice','sure','cool','bye','nothing','why','okay','maybe','stop'].includes(short[1])){

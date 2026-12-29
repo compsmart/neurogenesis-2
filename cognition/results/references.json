@@ -1,0 +1,198 @@
+{
+  "active": {
+    "counts": {
+      "n": 12,
+      "taught": 12,
+      "interrupted": 12,
+      "nearestNoun": 0,
+      "auxiliary": 12,
+      "clarified": 12,
+      "resolved": 12,
+      "wrongWrite": 0
+    },
+    "rows": [
+      {
+        "x": "zorel",
+        "interrupted": "Yes. A zorel is a robin. A robin is a bird. A bird is an animal.",
+        "auxiliary": "Yes. A zorel is a robin. A robin is a bird. A bird is an animal.",
+        "clarify": "Which do you mean, zorel or triangle?",
+        "resolved": "Yes. A zorel is a robin. A robin is a bird. A bird is an animal."
+      },
+      {
+        "x": "kufin",
+        "interrupted": "Yes. A kufin is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "auxiliary": "Yes. A kufin is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "clarify": "Which do you mean, kufin or oak?",
+        "resolved": "Yes. A kufin is a triangle. A triangle is a polygon. A polygon is a shape."
+      },
+      {
+        "x": "tepra",
+        "interrupted": "Yes. A tepra is an oak. An oak is a tree. A tree is a plant.",
+        "auxiliary": "Yes. A tepra is an oak. An oak is a tree. A tree is a plant.",
+        "clarify": "Which do you mean, tepra or salmon?",
+        "resolved": "Yes. A tepra is an oak. An oak is a tree. A tree is a plant."
+      },
+      {
+        "x": "silvon",
+        "interrupted": "Yes. A silvon is a salmon. A salmon is a fish. A fish is an animal.",
+        "auxiliary": "Yes. A silvon is a salmon. A salmon is a fish. A fish is an animal.",
+        "clarify": "Which do you mean, silvon or robin?",
+        "resolved": "Yes. A silvon is a salmon. A salmon is a fish. A fish is an animal."
+      },
+      {
+        "x": "kelbra",
+        "interrupted": "Yes. A kelbra is a robin. A robin is a bird. A bird is an animal.",
+        "auxiliary": "Yes. A kelbra is a robin. A robin is a bird. A bird is an animal.",
+        "clarify": "Which do you mean, kelbra or triangle?",
+        "resolved": "Yes. A kelbra is a robin. A robin is a bird. A bird is an animal."
+      },
+      {
+        "x": "firdal",
+        "interrupted": "Yes. A firdal is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "auxiliary": "Yes. A firdal is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "clarify": "Which do you mean, firdal or oak?",
+        "resolved": "Yes. A firdal is a triangle. A triangle is a polygon. A polygon is a shape."
+      },
+      {
+        "x": "iffen",
+        "interrupted": "Yes. An iffen is an oak. An oak is a tree. A tree is a plant.",
+        "auxiliary": "Yes. An iffen is an oak. An oak is a tree. A tree is a plant.",
+        "clarify": "Which do you mean, iffen or salmon?",
+        "resolved": "Yes. An iffen is an oak. An oak is a tree. A tree is a plant."
+      },
+      {
+        "x": "worpa",
+        "interrupted": "Yes. A worpa is a salmon. A salmon is a fish. A fish is an animal.",
+        "auxiliary": "Yes. A worpa is a salmon. A salmon is a fish. A fish is an animal.",
+        "clarify": "Which do you mean, worpa or robin?",
+        "resolved": "Yes. A worpa is a salmon. A salmon is a fish. A fish is an animal."
+      },
+      {
+        "x": "glavon",
+        "interrupted": "Yes. A glavon is a robin. A robin is a bird. A bird is an animal.",
+        "auxiliary": "Yes. A glavon is a robin. A robin is a bird. A bird is an animal.",
+        "clarify": "Which do you mean, glavon or triangle?",
+        "resolved": "Yes. A glavon is a robin. A robin is a bird. A bird is an animal."
+      },
+      {
+        "x": "kivan",
+        "interrupted": "Yes. A kivan is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "auxiliary": "Yes. A kivan is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "clarify": "Which do you mean, kivan or oak?",
+        "resolved": "Yes. A kivan is a triangle. A triangle is a polygon. A polygon is a shape."
+      },
+      {
+        "x": "marden",
+        "interrupted": "Yes. A marden is an oak. An oak is a tree. A tree is a plant.",
+        "auxiliary": "Yes. A marden is an oak. An oak is a tree. A tree is a plant.",
+        "clarify": "Which do you mean, marden or salmon?",
+        "resolved": "Yes. A marden is an oak. An oak is a tree. A tree is a plant."
+      },
+      {
+        "x": "pelwin",
+        "interrupted": "Yes. A pelwin is a salmon. A salmon is a fish. A fish is an animal.",
+        "auxiliary": "Yes. A pelwin is a salmon. A salmon is a fish. A fish is an animal.",
+        "clarify": "Which do you mean, pelwin or robin?",
+        "resolved": "Yes. A pelwin is a salmon. A salmon is a fish. A fish is an animal."
+      }
+    ]
+  },
+  "disabled": {
+    "counts": {
+      "n": 12,
+      "taught": 12,
+      "interrupted": 0,
+      "nearestNoun": 0,
+      "auxiliary": 12,
+      "clarified": 0,
+      "resolved": 0,
+      "wrongWrite": 0
+    },
+    "rows": [
+      {
+        "x": "zorel",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A zorel is a robin. A robin is a bird. A bird is an animal.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "kufin",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A kufin is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "tepra",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A tepra is an oak. An oak is a tree. A tree is a plant.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "silvon",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A silvon is a salmon. A salmon is a fish. A fish is an animal.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "kelbra",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A kelbra is a robin. A robin is a bird. A bird is an animal.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "firdal",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A firdal is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "iffen",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. An iffen is an oak. An oak is a tree. A tree is a plant.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "worpa",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A worpa is a salmon. A salmon is a fish. A fish is an animal.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "glavon",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A glavon is a robin. A robin is a bird. A bird is an animal.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "kivan",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A kivan is a triangle. A triangle is a polygon. A polygon is a shape.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "marden",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A marden is an oak. An oak is a tree. A tree is a plant.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      },
+      {
+        "x": "pelwin",
+        "interrupted": "Which subject do you mean?",
+        "auxiliary": "Yes. A pelwin is a salmon. A salmon is a fish. A fish is an animal.",
+        "clarify": "Which subject do you mean?",
+        "resolved": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+      }
+    ]
+  }
+}

@@ -7,29 +7,35 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 const token=(kind,x,y)=>{
   if(kind==='class')return B.fact(x);
   if(kind==='alias')return B.code(x);
-  return B.code(['v9',kind,x,...(['ability','possess'].includes(kind)?[y]:[])].join(' '));
+  return B.code(['v9',kind,x,...(['ability','possess','trait'].includes(kind)?[y]:[])].join(' '));
 };
 function phrase(kind,x,y,negative=false) {
   if(kind==='name')return 'my name is '+y;
   if(kind==='alias')return x+' means '+y;
-  const predicate={class:'is '+article(y),ability:(negative?'cannot ':'can ')+y,
-    home:'lives in '+article(y),possess:'has '+article(y)}[kind];
+  const predicate={trait:'is '+y,colour:'is '+y,class:'is '+article(y),ability:(negative?'cannot ':'can ')+y,
+    home:'lives in '+article(y),possess:'has '+(y.endsWith('s')?y:article(y))}[kind];
   return article(x)+' '+predicate;
 }
 class Memory {
   constructor(lab){
     this.lab=lab;
     this.episodes=[];
-    this.attributes={ability:new Set(),possess:new Set()};
+    this.attributes={ability:new Set(),possess:new Set(),trait:new Set()};
     this.cues=new Map();
     this.conflicts=[];
     for(const w of lab.words.values())this.cues.set(B.fact(w),'class '+w);
   }
   lookup(kind,x,y) {
+    if(this.objects?.names.includes(x)&&['class','colour'].includes(kind)){
+      const f=kind==='class'?'shape':'colour';
+      const v=this.objects.measure(x,f);
+      if(!v || v==='unknown')return null;
+      return {kind,x,y:v,percept:true,k:B.code('sensor '+x+' '+f)};
+    }
     const k=token(kind,x,y);
     const {label,n}=this.lab.net.predict(k);
     if(label<0)return null;
-    const binary=kind==='ability'||kind==='possess';
+    const binary=kind==='ability'||kind==='possess'||kind==='trait';
     const dest=binary?y:this.lab.words.get(label);
     if(!dest || (binary && label!==900 && label!==901))return null;
     return {kind,x,y:dest,negative:binary&&label===901,n,k};
@@ -44,7 +50,10 @@ class Memory {
     return links;
   }
   format(links){
-    return links.map(e=>cap(phrase(e.kind,e.x,e.y,e.negative))+'.').join(' ');
+    return links.map(e=>{
+      const sentence=phrase(e.kind,e.x,e.y,e.negative);
+      return cap(this.objects?.names.includes(e.x)?sentence.replace(/^an? /,''):sentence)+'.';
+    }).join(' ');
   }
   // Inheritance stops at the nearest observation, including a negative exception.
   infer(kind,x,y) {
@@ -62,19 +71,48 @@ class Memory {
     }
     return {answer:'unknown',links};
   }
+  properties(x){
+    const found=[];
+    for(const kind of ['home','colour']){
+      const r=this.infer(kind,x);
+      if(r.answer==='known')found.push(r.links.at(-1));
+    }
+    for(const [kind,names] of Object.entries(this.attributes)){
+      for(const name of names){
+        const r=this.infer(kind,x,name);
+        if(r.answer==='yes'||r.answer==='no')found.push(r.links.at(-1));
+      }
+    }
+    return found;
+  }
+  concepts(x){
+    const features=this.chain(x).concat(this.properties(x));
+    return new Set(features.map(e=>{
+      const label={class:'is '+article(e.y),ability:(e.negative?'cannot ':'can ')+e.y,
+        possess:'has '+e.y,home:'lives in '+e.y,trait:'is '+e.y,colour:'is '+e.y};
+      return label[e.kind];
+    }));
+  }
+  compare(x,y){
+    const a=this.concepts(x),b=this.concepts(y);
+    const shared=[...a].filter(t=>b.has(t));
+    const unique=(u,v)=>[...u].filter(t=>!v.has(t)).join(', ');
+    return 'Shared properties and classes · '+(shared.join(', ')||'none known')+'. '+
+      cap(x)+' · '+(unique(a,b)||'no other facts')+'. '+cap(y)+' · '+(unique(b,a)||'no other facts')+'.';
+  }
   // Metadata can describe an earlier version but cannot supply a current
   // semantic answer. Current answers always require spiking recall.
   write(kind,x,y,origin,clock,turn){
     const {lab}=this;
     const negative=kind==='negative';
     if(negative)kind='ability';
-    if(!['name','alias','class','ability','possess','home'].includes(kind)||
+    if(!['name','alias','trait','colour','class','ability','possess','home'].includes(kind)||
        !L.valid(x)||!L.valid(y)||L.ref(x)||L.ref(y)||['a','an','the'].includes(y)||
        lab.net.mode!=='both')return {error:'I need a clear subject and one word for the new fact.'};
     if(kind==='class'&&(x===y||this.chain(y).some(e=>e.y===x)))
       return {error:'That would make a circular definition. I kept the previous facts.'};
     if(kind==='class' && this.chain(y).length>=12)return {error:'That chain exceeds my twelve-link limit.'};
-    const k=token(kind,x,y), binary=kind==='ability'||kind==='possess';
+    const k=token(kind,x,y), binary=kind==='ability'||kind==='possess'||kind==='trait';
     const signature=kind+' '+x+(binary?' '+y:'');
     if(this.cues.has(k)&&this.cues.get(k)!==signature)return {error:'Two memories share an address. Please rename one.'};
     const old=this.lookup(kind,x,y);

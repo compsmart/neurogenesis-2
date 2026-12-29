@@ -1,0 +1,506 @@
+[
+  {
+    "seed": 24719,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 39,
+    "surprises": 50
+  },
+  {
+    "seed": 24719,
+    "policy": "random",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 3,
+    "surprises": 48
+  },
+  {
+    "seed": 24719,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 1,
+    "surprises": 0
+  },
+  {
+    "seed": 24720,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 50,
+    "surprises": 40
+  },
+  {
+    "seed": 24720,
+    "policy": "random",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 2,
+      "unknown": 0,
+      "wrong": 6
+    },
+    "meals": 2,
+    "surprises": 24
+  },
+  {
+    "seed": 24720,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 1,
+    "surprises": 0
+  },
+  {
+    "seed": 24721,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 48,
+    "surprises": 49
+  },
+  {
+    "seed": 24721,
+    "policy": "random",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "meals": 3,
+    "surprises": 37
+  },
+  {
+    "seed": 24721,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 2,
+    "surprises": 0
+  },
+  {
+    "seed": 24722,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 43,
+    "surprises": 42
+  },
+  {
+    "seed": 24722,
+    "policy": "random",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 5,
+      "unknown": 0,
+      "wrong": 3
+    },
+    "meals": 1,
+    "surprises": 33
+  },
+  {
+    "seed": 24722,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 1,
+    "surprises": 0
+  },
+  {
+    "seed": 24723,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 51,
+    "surprises": 53
+  },
+  {
+    "seed": 24723,
+    "policy": "random",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 3,
+    "surprises": 42
+  },
+  {
+    "seed": 24723,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 2,
+    "surprises": 0
+  },
+  {
+    "seed": 24724,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 1,
+      "unknown": 0,
+      "wrong": 7
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 45,
+    "surprises": 39
+  },
+  {
+    "seed": 24724,
+    "policy": "random",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 7,
+      "unknown": 0,
+      "wrong": 1
+    },
+    "meals": 3,
+    "surprises": 26
+  },
+  {
+    "seed": 24724,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 2,
+    "surprises": 0
+  },
+  {
+    "seed": 24725,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 42,
+    "surprises": 45
+  },
+  {
+    "seed": 24725,
+    "policy": "random",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 0,
+    "surprises": 20
+  },
+  {
+    "seed": 24725,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 1,
+    "surprises": 0
+  },
+  {
+    "seed": 24726,
+    "policy": "curious",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "meals": 40,
+    "surprises": 42
+  },
+  {
+    "seed": 24726,
+    "policy": "random",
+    "before": {
+      "ok": 8,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 0,
+      "wrong": 8
+    },
+    "retrained": {
+      "ok": 6,
+      "unknown": 0,
+      "wrong": 2
+    },
+    "meals": 1,
+    "surprises": 35
+  },
+  {
+    "seed": 24726,
+    "policy": "silent",
+    "before": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "changed": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "retrained": {
+      "ok": 0,
+      "unknown": 8,
+      "wrong": 0
+    },
+    "meals": 2,
+    "surprises": 0
+  }
+]

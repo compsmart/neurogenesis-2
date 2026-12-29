@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NeuroGenesis V9 · Living lab</title>
+<style>
+:root{color-scheme:dark;--text:#f1f5fa;--quiet:#a0acbf;--faint:#7a8ba2;--line:#27364a;--panel:#111a2a;--mint:#87f1d0;--violet:#c5aeff;--gold:#ffd993;--bg:#0a111e}
+*{box-sizing:border-box;min-width:0}
+body{background:radial-gradient(70vw 65vh at 70% 0%,#17263f 0,transparent 85%),var(--bg);color:var(--text);margin:0;font:15px/1.53 system-ui,-apple-system,sans-serif}
+main{max-width:1240px;margin:auto;padding:22px clamp(14px,3.6vw,48px)}
+header,.row,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}header{padding:0 0 19px}
+h1,h2,h3,p{margin:0}h1{font-weight:650;font-size:24px;letter-spacing:-1px}h1 span{color:var(--mint);font-size:16px;letter-spacing:0;margin-left:4px}
+h2{font-size:18px;letter-spacing:-.4px;font-weight:620}h3{font-size:15px}
+small,.mono,#status{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.1px;text-transform:uppercase;color:var(--quiet)}
+#status{color:var(--mint);margin-right:6px}#status::before{content:'●';margin-right:7px;filter:drop-shadow(0 0 5px #70ffcd)}
+.hint,footer,details p,.logrow{color:var(--quiet);font-size:13px}
+button,input,select,textarea{border:1px solid #36465e;border-radius:10px;background:#1a2639;color:inherit;font:550 13px/1.35 system-ui;padding:10px 13px}
+button,select,summary{cursor:pointer}button:hover,select:hover{background:#263850;border-color:#67829d}
+button:disabled{opacity:.5;cursor:progress}.primary{background:var(--mint);color:#09312a;border-color:transparent;font-weight:700}.primary:hover{background:#acf9e1}
+.ghost{background:transparent}.compact{padding:7px 10px}button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#lab{display:grid;grid-template-columns:1.08fr 1fr;gap:18px;align-items:start}
+#lab[hidden],[hidden]{display:none!important}
+article,dialog{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 10px 32px #03081523}
+article+article{margin-top:16px}
+#voice{display:flex;flex-direction:column;min-height:718px}
+#chat{height:clamp(240px,34vh,420px);overflow:auto;scrollbar-width:thin;scrollbar-color:#36485e transparent;padding:4px 10px 0 0;margin:13px 0 8px}
+#focus{font-size:12px;color:var(--mint);background:#143334;border-radius:18px;padding:5px 11px;overflow-wrap:anywhere}
+.msg{margin:14px 0 22px;overflow-wrap:anywhere}.msg small{color:var(--mint);display:block;margin-bottom:5px}.msg p{font-size:16px;line-height:1.58;white-space:pre-line}
+.you{background:#25324a;border-radius:14px 14px 4px 14px;margin-left:auto;width:fit-content;max-width:88%;padding:10px 15px}
+.you small{color:var(--violet)}.note small{color:var(--gold)}.note{border-left:2px solid #796445;padding-left:12px}
+#discovery{margin:4px 0 18px;border-radius:12px;padding:12px 15px;background:#142438;border:1px solid #284058}
+#discovery small{color:var(--mint)}#reading{font-size:14px;margin-top:4px;color:#d0dfed;min-height:24px}
+#compose{padding:10px 12px;background:#0a1321;border:1px solid #3e526a;border-radius:15px}
+#compose:focus-within{border-color:var(--mint)}
+textarea{resize:vertical;line-height:1.5;display:block;width:100%;font-size:15px;font-weight:400}
+#prompt{resize:none;background:transparent;outline:0;border:0;font-size:16px;padding:3px 2px 7px}
+textarea::placeholder,input::placeholder{color:#8a9bae}#suggest{margin:auto 0 14px}
+#suggest .row{gap:7px;margin-top:9px}
+#suggest button,#demos button{font-size:13px;font-weight:500;background:#16243a;border-color:#354663;padding:8px 11px;color:#c9dafa;border-radius:18px}
+#suggest button:hover,#demos button:hover{border-color:var(--mint);color:var(--mint)}
+#response{margin-top:10px;color:var(--quiet);font-size:13px;min-height:20px}
+#pulse{position:relative;overflow:hidden;background:radial-gradient(ellipse at 25% 50%,#153443 0,#101e31 45%,#121a2b 80%);padding-bottom:15px}
+#pulse .line{position:relative;z-index:1}
+#phase{color:var(--mint)}.brainbox{display:grid;grid-template-columns:1.32fr 1fr;align-items:center;gap:12px}
+canvas{display:block;width:100%;height:auto}
+.metrics div{padding:8px 0}.metrics b{display:block;font-size:21px;font-weight:550;font-variant-numeric:tabular-nums;line-height:1.12;margin-bottom:3px}
+.metrics span{color:var(--quiet);font-size:12px}
+#event{border-top:1px solid #324056;padding-top:10px;color:var(--mint);font-size:13px;overflow-wrap:anywhere}
+#tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:15px}
+#tabs button{border:0;background:none;color:var(--quiet);padding:0 0 11px;font-size:15px;border-radius:0;border-bottom:2px solid transparent}
+#tabs button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#things{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:15px 0}
+#things button{display:grid;place-items:center;gap:6px;padding:10px 2px 8px;font-weight:500;font-size:12px}
+#things button[aria-pressed=true]{background:#143534;color:var(--mint);border-color:#67c9b1}
+.thing{height:34px;display:grid;place-items:center}.ball,.block{display:block;background:radial-gradient(circle at 30% 22%,#ffffffa8 0,transparent 32%),radial-gradient(circle at 39% 33%,var(--paint) 25%,#050d1a 120%);border-radius:50%;box-shadow:0 5px 8px #0004,inset 0 -2px 2px #0003}
+.block{border-radius:5px;transform:rotate(-10deg);box-shadow:3px 4px 0 #090e1b,inset 2px 3px 2px #ffffff40}
+#samples{overflow-wrap:anywhere;min-height:50px}
+#actions{gap:6px;margin:10px 0 12px}#actions button{flex:1;padding:8px}
+input[type=range]{width:42%;padding:0;accent-color:var(--mint)}input[type=checkbox]{accent-color:var(--mint)}
+label{display:flex;align-items:center;gap:6px;font-size:13px;color:#cad5e6}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+details{margin-top:12px}summary{font-size:13px;color:var(--violet)}details p{margin:10px 0}
+#study textarea,.panel input[type=text]{background:#0b1423;margin:8px 0}
+#study input[type=text]{width:100%;font-weight:400}
+#island .row,#study .line{margin:12px 0}
+#journey{font-size:14px;color:var(--mint);margin:12px 0;overflow-wrap:anywhere}
+#events{margin-top:14px;max-height:230px;overflow:auto}
+.logrow{display:flex;padding:8px 0;gap:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.logrow small{min-width:55px}.logrow span{flex:1}
+footer{margin:18px 0;max-width:1000px}
+dialog{width:min(530px,94vw);color:var(--text);max-height:88vh}dialog::backdrop{background:#030611b8;backdrop-filter:blur(5px)}
+#archive p{margin:12px 0}#episodes{overflow:auto;max-height:265px}#archive .row{margin:14px 0}
+@media(max-width:900px){main{padding:16px}#lab{grid-template-columns:1fr}#voice{min-height:0}#chat{height:260px}.brainbox{grid-template-columns:1fr 1fr}canvas{max-height:225px}article{padding:16px}header{gap:13px}#tabs{gap:16px}}
+@media(max-width:510px){h1{font-size:21px}main{padding:12px}#chat{height:205px}#discovery{display:none}article{padding:14px}button{padding:9px}#status{font-size:10px}.msg p{font-size:15px}.msg{margin:10px 0 15px}#things{gap:4px;grid-template-columns:repeat(3,1fr)}.metrics b{font-size:17px}#tabs{gap:12px}#tabs button{font-size:14px}.metrics div{padding:5px 0}.brainbox{grid-template-columns:1.45fr 1fr}#suggest .row{gap:5px}#suggest button{font-size:12px}#voice .row{gap:6px}#actions button{padding:8px 6px}#response{font-size:12px}#lab{gap:12px}}
+</style></head>
+<body><main>
+<header>
+<div class="row"><svg width="35" height="37" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 15L17 6 33 13 32 28 18 35 5 24 5 15 32 28M5 24L33 13M17 6L18 35" fill="none" stroke="#82e6c8" stroke-width="1.5"/><g fill="#92f5d8"><circle cx="5" cy="15" r="4"/><circle cx="17" cy="6" r="4"/><circle cx="33" cy="13" r="4"/><circle cx="32" cy="28" r="4"/><circle cx="18" cy="35" r="4"/><circle cx="5" cy="24" r="4"/></g></svg>
+<h1>NeuroGenesis <span>V9</span></h1></div>
+<div class="row"><span id="status" role="status">Waking up…</span><button id="pause" hidden>Ⅱ Pause</button><button id="save" class="ghost" hidden>Memory</button></div>
+</header>
+<div id="lab" hidden>
+<section><article id="voice">
+<div class="line"><h2>Conversation</h2><span id="focus">Ready</span></div>
+<div id="chat" role="log" aria-live="polite"></div>
+<div id="discovery"><small>Latest observation</small><div id="reading">Waiting for sensory input…</div></div>
+<div id="suggest"><small>Try an experiment</small>
+<div class="row"><button id="twins">Compare two red balls</button><button id="teach">Teach a new species</button><button id="learn">Learn while idle</button></div></div>
+<form id="compose">
+<textarea rows="2" id="prompt" maxlength="500" aria-label="Message V9" placeholder="Ask a question or teach me something…" required></textarea>
+<div class="line"><div class="row"><button type="button" id="ask" class="ghost compact">Ask me</button><button type="button" id="sleep" class="ghost compact">Replay</button></div><button id="send" class="primary">Send ↑</button></div>
+</form>
+<div id="response"></div>
+<details><summary>What can I say?</summary>
+<p>One concept per noun. Try “A robin is red”, “A bird has wings”, “A bird can fly”, “A dax is a robin”, “Can it fly?”, “Why?” and “Compare dax and sparrow”.</p>
+<p>Give a noun one parent with “is a”. Use “is” for a property. Try “A dax cannot fly” for an exception. Ask “What was a dax before?” after a correction. Use the Study tab to teach new question patterns or queue a passage.</p>
+<p>The language system is small. It can misinterpret unfamiliar wording. The activity display is a projection of sampled signals, not a map of human anatomy.</p></details>
+</article></section>
+<section>
+<article id="pulse"><div class="line"><h2>Neural activity</h2><small id="phase"></small></div>
+<div class="brainbox"><canvas width="560" height="410" id="brain" aria-label="Illustration of live spikes projected onto two hemispheres"></canvas>
+<div class="metrics"><div><b id="cycles">0</b><span>Simulation cycles</span></div><div><b id="cells">—</b><span>Stored V9 cells</span></div><div><b id="spikes">0</b><span>Focus spikes</span></div></div></div>
+<div id="event"></div>
+</article>
+<article id="bench">
+<div id="tabs"><button data-panel="objects" aria-pressed="true">Objects</button><button data-panel="island" aria-pressed="false">Island</button><button data-panel="study" aria-pressed="false">Study</button><button data-panel="activity" aria-pressed="false">Activity</button></div>
+<section id="objects" class="panel">
+<div class="line"><h3>Test an object</h3><label><input type="checkbox" id="auto" checked>Explore on my own</label></div>
+<div id="things"></div>
+<p id="samples"></p>
+<div class="row" id="actions"><button>Look at</button><button>Lift</button><button>Push</button><button>Dip</button><button>Inspect</button></div>
+<div class="line"><label for="power">Lift limit <strong id="strength">100 g</strong></label><input id="power" type="range" min="10" max="300" step="10" value="100"></div>
+<details><summary>Learn what floats</summary>
+<p>Try 160 simulated objects. V9 tests how mass and size relate to floating for two shapes. Then let it predict and check a fresh object.</p>
+<div class="row"><button id="course">Run trials</button><button id="probe">Predict &amp; test</button></div>
+<p id="law"></p></details>
+<details><summary>Change the experiment</summary><p>Change the selected object’s mass behind the scenes. V9 keeps its old observations until it acts again.</p>
+<div class="row"><label>Mass in grams <input type="number" id="mass" value="180" min="5" max="500" style="width:80px"></label><button id="applyMass">Apply</button></div>
+<p id="applied"></p></details>
+<details><summary>Where do the words come from?</summary><p>MiniGrid rewards taught the colour, key and ball labels. Blocks use a supplied name. Lift tests a mass against the current limit. Push tests rolling and dip tests buoyancy in a simplified simulation. Knowledge updates after an action. Change the limit and lift the same object again.</p></details>
+</section>
+<section id="island" hidden class="panel">
+<div class="line"><h3 id="room"></h3><span id="meals" class="hint"></span></div>
+<p class="hint">Harbour · Orchard · Mill · Garden · Station · Quarry · Lake · Market · Vault</p>
+<div class="row" id="demos"><button>Visit mill then garden</button><button>Find food</button><button>Go back</button><button>How did you do that?</button></div>
+<p id="journey"></p>
+<div class="row"><button id="explore">Explore</button><button id="remap">Change layout</button></div>
+<p class="hint">The planner tries routes in memory. Change the layout to introduce prediction errors. Exploration tests one action at a time.</p>
+</section>
+<section id="study" hidden class="panel">
+<h3>Reading queue</h3>
+<textarea id="book" rows="4" aria-label="Sentences to learn" maxlength="10000"></textarea>
+<div class="line"><button id="read" class="primary">Queue passage</button><span id="pending" class="hint"></span></div>
+<p class="hint" id="accepted"></p>
+<details open><summary>Teach a question pattern</summary>
+<p>Use <b>dax</b> for a subject and <b>dog</b> for its class. Then swap both nouns to test the new wording.</p>
+<input type="text" id="phrase" value="Would you group a dax under dog?" aria-label="Example with dax and dog" maxlength="130">
+<button id="pattern">Learn wording</button><p id="trained"></p></details>
+</section>
+<section id="activity" hidden class="panel">
+<div class="line"><h3>Recent activity</h3><label><input id="curious" type="checkbox" checked>Ask me questions</label></div>
+<p class="hint" id="counts"></p><div id="events"></div>
+</section>
+</article></section>
+</div>
+<footer>Runs locally while this page is open. Background tabs may slow down. Save a checkpoint under Memory to continue later. V9 is a research model with a limited grammar and simulated senses.</footer>
+</main>
+<dialog id="archive"><div class="line"><h2>Memory</h2><button id="close">Close</button></div>
+<p class="hint">Save the learned contacts, experiences, conversation, and world. The native Lofi network restarts from its original checkpoint. Importing replaces this session after the file has been checked.</p>
+<div class="row"><button class="primary" id="download">Save checkpoint</button><button id="load">Load checkpoint</button><input type="file" accept=".json" hidden id="file"></div>
+<p class="hint" id="record"></p><h3>Teaching history</h3><div id="episodes"></div></dialog>
+<script src="brain.js"></script>
+<script src="bio8.js"></script>
+<script src="v9/language.js"></script>
+<script src="v9/island.js"></script>
+<script src="v9/memory.js"></script>
+<script src="v9/mechanics.js"></script>
+<script src="v9/objects.js"></script>
+<script src="v9/mind.js"></script>
+<script src="v9/state.js"></script>
+<script src="v9/ui.js"></script>
+</body></html>

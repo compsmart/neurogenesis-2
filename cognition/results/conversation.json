@@ -1,0 +1,167 @@
+[
+  {
+    "prompt": "Hello. My name is Brad.",
+    "v8": "Try “A dax is a poodle” or “dock means harbour”.",
+    "v9": "I’ll remember your name, Brad."
+  },
+  {
+    "prompt": "What is my name?",
+    "v8": "Try “A dax is a poodle” or “dock means harbour”.",
+    "v9": "Your name is Brad."
+  },
+  {
+    "prompt": "A niff is a poodle.",
+    "v8": "Learned “a niff is a poodle”.",
+    "v9": "Learned. A niff is a poodle."
+  },
+  {
+    "prompt": "What is a niff?",
+    "v8": "A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal.",
+    "v9": "A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+  },
+  {
+    "prompt": "Is it an animal?",
+    "v8": "I don’t know yet. What is an it?",
+    "v9": "Yes. A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+  },
+  {
+    "prompt": "Is a niff an animal?",
+    "v8": "Yes. A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal.",
+    "v9": "Yes. A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+  },
+  {
+    "prompt": "Why?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal. My evidence comes from turn 3 and the initial course."
+  },
+  {
+    "prompt": "You mentioned an owl. What has that got to do with a niff?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+  },
+  {
+    "prompt": "A niff is a tulip.",
+    "v8": "Updated “a niff is a tulip”.",
+    "v9": "Updated. A niff is a tulip. I kept the earlier lesson in my history."
+  },
+  {
+    "prompt": "Is a niff an animal?",
+    "v8": "I can’t establish that. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+    "v9": "I don’t know yet. What I do know is that a niff is a tulip. A tulip is a flower. A flower is a plant."
+  },
+  {
+    "prompt": "Is a niff a plant?",
+    "v8": "Yes. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+    "v9": "Yes. A niff is a tulip. A tulip is a flower. A flower is a plant."
+  },
+  {
+    "prompt": "Do niffs grow in gardens?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+  },
+  {
+    "prompt": "What did I say a niff was before?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "Before turn 9, I knew niff as a poodle. A niff is a tulip."
+  },
+  {
+    "prompt": "A dax is a niff.",
+    "v8": "Learned “a dax is a niff”.",
+    "v9": "Learned. A dax is a niff."
+  },
+  {
+    "prompt": "Is a dax a plant?",
+    "v8": "Yes. A dax is a niff. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+    "v9": "Yes. A dax is a niff. A niff is a tulip. A tulip is a flower. A flower is a plant."
+  },
+  {
+    "prompt": "Where are you?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "I’m at the harbour."
+  },
+  {
+    "prompt": "Visit mill then garden.",
+    "v8": "Visited mill then garden.",
+    "v9": "Visited mill then garden."
+  },
+  {
+    "prompt": "Where are you now?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "I’m at the garden."
+  },
+  {
+    "prompt": "Go back to the previous place.",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "Visited mill."
+  },
+  {
+    "prompt": "Reach market after lake.",
+    "v8": "Visited lake then market.",
+    "v9": "Visited lake then market."
+  },
+  {
+    "prompt": "Find food.",
+    "v8": "I found the key, opened the vault and ate the food.",
+    "v9": "I ate the food in the vault."
+  },
+  {
+    "prompt": "How did you do that?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "I compared 3 first-step options by predicted distance and memory support. My actions were red → green → take → red → blue → unlock → eat. I ended at the vault."
+  },
+  {
+    "prompt": "What would you do if the door were locked?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "My best remembered route to food uses take → red → blue → unlock → eat."
+  },
+  {
+    "prompt": "What is a dax?",
+    "v8": "A dax is a niff. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+    "v9": "A dax is a niff. A niff is a tulip. A tulip is a flower. A flower is a plant."
+  },
+  {
+    "prompt": "Ask me",
+    "v8": "What is an instrument?",
+    "v9": "What is an instrument?"
+  },
+  {
+    "prompt": "A tool.",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "Learned. An instrument is a tool."
+  },
+  {
+    "prompt": "Is an instrument a tool?",
+    "v8": "I don’t know yet. What is an instrument?",
+    "v9": "Yes. An instrument is a tool."
+  },
+  {
+    "prompt": "An instrument is a tool.",
+    "v8": "Learned “an instrument is a tool”.",
+    "v9": "Learned. An instrument is a tool."
+  },
+  {
+    "prompt": "Is a violin a tool?",
+    "v8": "Yes. A violin is an instrument. An instrument is a tool.",
+    "v9": "Yes. A violin is an instrument. An instrument is a tool."
+  },
+  {
+    "prompt": "Is a piano a tool?",
+    "v8": "Yes. A piano is an instrument. An instrument is a tool.",
+    "v9": "Yes. A piano is an instrument. An instrument is a tool."
+  },
+  {
+    "prompt": "What about a piano?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "Yes. A piano is an instrument. An instrument is a tool."
+  },
+  {
+    "prompt": "Explain what a tool is in your own words.",
+    "v8": "Try “A dax is a poodle” or “dock means harbour”.",
+    "v9": "I didn’t understand that wording. Try asking “What is a poodle?” or teach me a phrase."
+  },
+  {
+    "prompt": "What do you want to learn next?",
+    "v8": "I can follow simple commands and class links. Try a sample below.",
+    "v9": "What is an animal?"
+  }
+]
