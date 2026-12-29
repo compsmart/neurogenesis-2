@@ -1,0 +1,15 @@
+{
+  "name": "neurogenesis-2",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Lofi brain: a small spiking brain that learns from single sentences, sleeps, and invents its own thinking moves",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "chat": "node scripts/chat.js",
+    "raise": "node scripts/raise.js",
+    "bench": "node scripts/bench.js",
+    "amnesia": "node scripts/amnesia.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
