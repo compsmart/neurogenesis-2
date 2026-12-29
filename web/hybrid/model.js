@@ -122,6 +122,41 @@ const NeuroHybrid=(()=>{
       if(!open)return false;
       return this.teach(E.render(open.s,open.rel,open.o,positive,false).text+'.');
     }
+    // Decode actual inherited Lofi episodes by cue. A class can name
+    // another class, but only a matching subject may continue the path.
+    inherit(frame){
+      const m=this.reader,b=this.brain;
+      const queue=[],seen=new Set();
+      for(const h of m.snapshot.graph.edges.get(E.key(frame.s))||[]){
+        if(h.rel==='type'&&h.positive)queue.push({term:h.b,trail:[h.source]});
+      }
+      let budget=96;
+      for(const {term,trail} of queue){
+        if(seen.has(term)||trail.length>=6)continue;
+        seen.add(term);
+        const w=b.id.get(term.split(' ').at(-1));
+        if(w==null)continue;
+        const used=new Set();
+        for(let j=0;j<b.cue.n[w*3];j++){
+          const cell=b.cue.to[w*3][j];
+          if(used.has(cell)||!b.tag[cell])continue;
+          if(--budget<0)return null;
+          const start=go(b.complete([cell]));
+          for(const c of b.indexFull)used.add(c);
+          const line=go(b.ripple(start)).map(i=>b.words[i]).join(' ');
+          const step=E.parse(line,m.terms,m.words);
+          if(step?.act!=='say'||E.key(step.s)!==term)continue;
+          const proof=trail.concat(line+'.');
+          if(step.rel===frame.rel&&(!frame.o||E.key(frame.o)===E.key(step.o))){
+            const role=step.rel.startsWith('v:')?'action':step.rel==='be'?'trait':step.rel;
+            const r=E.route([...trail.map(()=>'type'),role]);
+            if(r.token==='inherit'&&r.confidence>=.6)return {proof,positive:step.positive};
+          }
+          if(step.rel==='type'&&step.positive)queue.push({term:E.key(step.o),trail:proof});
+        }
+      }
+      return null;
+    }
     ask(raw){
       const m=this.reader,b=this.brain;
       const f=E.parse(raw,m.terms,m.words);
@@ -131,27 +166,13 @@ const NeuroHybrid=(()=>{
         this.review();
         const r=m.answer(f);
         if(!r.unknown&&b.R.bro.loss<1)return answer(r.text,r.inferred?'rule':'trace',r.sources);
-        // Ask Lofi about the retrieved category and require a connected
-        // chain back to the requested predicate before using its answer.
         if(f.act!=='reverse'){
-          if(f.act==='ask'&&f.s&&b.R.bro.loss<1){
-            for(const edge of m.snapshot.graph.edges.get(E.key(f.s))||[]){
-              if(edge.rel!=='type'||!edge.positive)continue;
-              const at=raw.toLowerCase().indexOf(f.s.toLowerCase());
-              if(at<0)continue;
-              const q=raw.slice(0,at)+'a '+edge.o+raw.slice(at+f.s.length);
-              const response=go(b.turn(q)).text;
-              let key=edge.b,chain=[edge.source];
-              const parts=response.split('. ');
-              for(const [j,line] of parts.entries()){
-                const step=E.parse(line,m.terms,m.words);
-                if(!step||step.act!=='say'||E.key(step.s)!==key)break;
-                chain.push(line+'.');
-                if(step.rel===f.rel&&j===parts.length-1)
-                  return answer(chain.join(' '),'class',chain);
-                if(step.rel!=='type'||!step.positive)break;
-                key=E.key(step.o);
-              }
+          if(['ask','check'].includes(f.act)&&b.R.bro.loss<1){
+            const chain=this.inherit(f);
+            b.phase='rest';
+            if(chain){
+              const prefix=f.act==='check'?(chain.positive?'Yes, ':'No, '):'';
+              return answer(prefix+chain.proof.join(' '),'class',chain.proof);
             }
           }
           return answer(missing,'unknown');

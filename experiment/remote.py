@@ -13,8 +13,8 @@ import zlib
 
 def emit(name, value):
     blob = base64.b64encode(zlib.compress(value, 9)).decode()
-    for i in range(0, len(blob), 800):
-        print('NGDATA', name, i//800, blob[i:i+800], flush=True)
+    for i in range(0, len(blob), 240):
+        print('NGDATA', name, i//240, blob[i:i+240], flush=True)
     print('NGSHA', name, hashlib.sha256(value).hexdigest(), flush=True)
 
 def node():

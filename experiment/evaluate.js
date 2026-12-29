@@ -121,9 +121,9 @@ function main(){
     retention:{before:child(trained()),after:child(data)},conditions:{}};
   const dir=process.argv[2]||'out';
   fs.mkdirSync(dir,{recursive:true});
-  for(const mode of ['original','untrained','hybrid','fixed','off','hipOff']){
+  for(const mode of ['original','nativeCourse','untrained','hybrid','fixed','off','hipOff']){
     const t=Date.now(),h=mode==='original'||mode==='untrained'?blank():fresh(mode==='fixed'||mode==='off'?mode:'learned');
-    const {rows,scores}=probe(h,cases,mode==='original',mode==='hipOff');
+    const {rows,scores}=probe(h,cases,mode==='original'||mode==='nativeCourse',mode==='hipOff');
     fs.writeFileSync(path.join(dir,mode+'.json'),JSON.stringify(rows,null,2)+'\n');
     result.conditions[mode]=scores;
     console.log(mode,Date.now()-t,'ms',Object.values(scores.first).map(x=>x.correct).join(','));
