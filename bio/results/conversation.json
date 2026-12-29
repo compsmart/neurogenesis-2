@@ -1,0 +1,288 @@
+{
+  "idle": {
+    "afterTurn": 7,
+    "seconds": 10,
+    "before": {
+      "guidedTick": 6654206,
+      "nativeTick": 6655031,
+      "stored": 8518,
+      "nativeMemories": 2482,
+      "room": 0,
+      "lessons": 1
+    },
+    "after": {
+      "guidedTick": 6654206,
+      "nativeTick": 6655031,
+      "stored": 8518,
+      "nativeMemories": 2482,
+      "room": 0,
+      "lessons": 1
+    }
+  },
+  "messages": [
+    {
+      "turn": 1,
+      "prompt": "Hello. My name is Brad.",
+      "guided": "Try “A dax is a poodle” or “dock means harbour”.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 0
+    },
+    {
+      "turn": 2,
+      "prompt": "What is my name?",
+      "guided": "Try “A dax is a poodle” or “dock means harbour”.",
+      "native": "no, your is like sleep. sleep well",
+      "kind": "no",
+      "position": 0
+    },
+    {
+      "turn": 3,
+      "prompt": "A niff is a poodle.",
+      "guided": "Learned “a niff is a poodle”.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 0
+    },
+    {
+      "turn": 4,
+      "prompt": "What is a niff?",
+      "guided": "A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal.",
+      "native": "a niff is a poodle",
+      "kind": "tell",
+      "position": 0
+    },
+    {
+      "turn": 5,
+      "prompt": "Is it an animal?",
+      "guided": "I don’t know yet. What is an it?",
+      "native": "yes, an owl is an animal",
+      "kind": "yes",
+      "position": 0
+    },
+    {
+      "turn": 6,
+      "prompt": "Is a niff an animal?",
+      "guided": "Yes. A niff is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal.",
+      "native": "yes, a niff is a poodle. a poodle is a dog. a dog is an animal",
+      "kind": "yes",
+      "position": 0
+    },
+    {
+      "turn": 7,
+      "prompt": "Why?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "i do not know. why?",
+      "kind": "dunno",
+      "position": 0
+    },
+    {
+      "turn": 8,
+      "prompt": "You mentioned an owl. What has that got to do with a niff?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "i do not know. mentioned?",
+      "kind": "dunno",
+      "position": 0
+    },
+    {
+      "turn": 9,
+      "prompt": "A niff is a tulip.",
+      "guided": "Updated “a niff is a tulip”.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 0
+    },
+    {
+      "turn": 10,
+      "prompt": "Is a niff an animal?",
+      "guided": "I can’t establish that. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+      "native": "no, a niff is a tulip",
+      "kind": "no",
+      "position": 0
+    },
+    {
+      "turn": 11,
+      "prompt": "Is a niff a plant?",
+      "guided": "Yes. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+      "native": "no, a niff is a tulip",
+      "kind": "no",
+      "position": 0
+    },
+    {
+      "turn": 12,
+      "prompt": "Do niffs grow in gardens?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "no, a niff is a tulip",
+      "kind": "no",
+      "position": 0
+    },
+    {
+      "turn": 13,
+      "prompt": "What did I say a niff was before?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "no, say is like soon. soon is like are. i can remember what you say",
+      "kind": "no",
+      "position": 0
+    },
+    {
+      "turn": 14,
+      "prompt": "A dax is a niff.",
+      "guided": "Learned “a dax is a niff”.",
+      "native": "a niff is a tulip",
+      "kind": "reminded",
+      "position": 0
+    },
+    {
+      "turn": 15,
+      "prompt": "Is a dax a plant?",
+      "guided": "Yes. A dax is a niff. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+      "native": "no, a dax is a niff",
+      "kind": "no",
+      "position": 0
+    },
+    {
+      "turn": 16,
+      "prompt": "Where are you?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "i am a small brain",
+      "kind": "tell",
+      "position": 0
+    },
+    {
+      "turn": 17,
+      "prompt": "Visit mill then garden.",
+      "guided": "Visited mill then garden.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 3
+    },
+    {
+      "turn": 18,
+      "prompt": "Where are you now?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "i do not know. now?",
+      "kind": "dunno",
+      "position": 3
+    },
+    {
+      "turn": 19,
+      "prompt": "Go back to the previous place.",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 3
+    },
+    {
+      "turn": 20,
+      "prompt": "Reach market after lake.",
+      "guided": "Visited lake then market.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 7
+    },
+    {
+      "turn": 21,
+      "prompt": "Find food.",
+      "guided": "I found the key, opened the vault and ate the food.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 35
+    },
+    {
+      "turn": 22,
+      "prompt": "How did you do that?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "yes, that is ok",
+      "kind": "yes",
+      "position": 35
+    },
+    {
+      "turn": 23,
+      "prompt": "What would you do if the door were locked?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "the capital of cuba is havana",
+      "kind": "cortex",
+      "position": 35
+    },
+    {
+      "turn": 24,
+      "prompt": "What is a dax?",
+      "guided": "A dax is a niff. A niff is a tulip. A tulip is a flower. A flower is a plant.",
+      "native": "a dax is a niff",
+      "kind": "tell",
+      "position": 35
+    },
+    {
+      "turn": 25,
+      "prompt": "Ask me",
+      "guided": "What is an instrument?",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 35
+    },
+    {
+      "turn": 26,
+      "prompt": "A tool.",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "a scale is a tool",
+      "kind": "reminded",
+      "position": 35
+    },
+    {
+      "turn": 27,
+      "prompt": "Is an instrument a tool?",
+      "guided": "I don’t know yet. What is an instrument?",
+      "native": "no, a violin is an instrument",
+      "kind": "no",
+      "position": 35
+    },
+    {
+      "turn": 28,
+      "prompt": "An instrument is a tool.",
+      "guided": "Learned “an instrument is a tool”.",
+      "native": "a violin is an instrument",
+      "kind": "reminded",
+      "position": 35
+    },
+    {
+      "turn": 29,
+      "prompt": "Is a violin a tool?",
+      "guided": "Yes. A violin is an instrument. An instrument is a tool.",
+      "native": "no, a violin is an instrument",
+      "kind": "no",
+      "position": 35
+    },
+    {
+      "turn": 30,
+      "prompt": "Is a piano a tool?",
+      "guided": "Yes. A piano is an instrument. An instrument is a tool.",
+      "native": "no, a piano is an instrument",
+      "kind": "no",
+      "position": 35
+    },
+    {
+      "turn": 31,
+      "prompt": "What about a piano?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "a piano is an instrument. a drum is an instrument",
+      "kind": "tell",
+      "position": 35
+    },
+    {
+      "turn": 32,
+      "prompt": "Explain what a tool is in your own words.",
+      "guided": "Try “A dax is a poodle” or “dock means harbour”.",
+      "native": "i will remember that",
+      "kind": "stored",
+      "position": 35
+    },
+    {
+      "turn": 33,
+      "prompt": "What do you want to learn next?",
+      "guided": "I can follow simple commands and class links. Try a sample below.",
+      "native": "i learn when you talk to me",
+      "kind": "tell",
+      "position": 35
+    }
+  ]
+}

@@ -1,0 +1,1738 @@
+{
+  "torch": "2.5.1+cu124",
+  "python": "3.11.10",
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 4070 Ti",
+  "cuda": "12.4",
+  "gradients": false,
+  "runs": [
+    {
+      "strategy": {
+        "total": 256,
+        "contexts": 32,
+        "cold": 0,
+        "noReward": 0,
+        "learned": 256,
+        "reversed": 0,
+        "retrained": 256
+      },
+      "navigation": [
+        {
+          "seed": 81201,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 87,
+            "meals": 2,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 45
+          }
+        },
+        {
+          "seed": 81202,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 92,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 43
+          }
+        },
+        {
+          "seed": 81203,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 59,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 41
+          }
+        }
+      ],
+      "language": {
+        "before": {
+          "ordered": 0,
+          "reverse": 0,
+          "pairs": 54,
+          "motor": 0,
+          "synonym": 0
+        },
+        "paired": {
+          "ordered": 54,
+          "reverse": 54,
+          "pairs": 54,
+          "motor": 6,
+          "synonym": 0
+        },
+        "after": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ]
+      },
+      "reading": [
+        "poodle",
+        "dog",
+        "mammal",
+        "animal"
+      ],
+      "replay": 345,
+      "checkpoint": "e55996e3f2d836f202c85da7d6d28a77c7e9cb7e66f396fc4a6b59233ca54b23",
+      "trained": {
+        "cells": 1000000,
+        "active": 8511,
+        "spikes": 33267,
+        "sprouted": 10108,
+        "pruned": 1767,
+        "fast": 8341,
+        "consolidated": 3723
+      },
+      "study_s": 9.7701,
+      "tutoring": {
+        "active": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        },
+        "random": {
+          "before": 288,
+          "after": 315,
+          "unknown": 69,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 295
+        },
+        "coverage": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        }
+      },
+      "stream": [
+        {
+          "count": 100000,
+          "seconds": 0.0096,
+          "first": [
+            1911,
+            2185,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 1000000,
+            "active": 692886,
+            "spikes": 1373801,
+            "sprouted": 1051239,
+            "pruned": 358474,
+            "fast": 692765,
+            "consolidated": 16615
+          }
+        },
+        {
+          "count": 1000000,
+          "seconds": 0.08093,
+          "first": [
+            0,
+            4096,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 1000000,
+            "active": 863630,
+            "spikes": 9768005,
+            "sprouted": 7712707,
+            "pruned": 6849186,
+            "fast": 863521,
+            "consolidated": 16615
+          }
+        },
+        {
+          "count": 5000000,
+          "seconds": 0.26864,
+          "first": [
+            0,
+            4096,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 1000000,
+            "active": 863636,
+            "spikes": 43526360,
+            "sprouted": 34510824,
+            "pruned": 33647297,
+            "fast": 863527,
+            "consolidated": 16615
+          }
+        },
+        {
+          "count": 24000000,
+          "seconds": 1.38998,
+          "first": [
+            0,
+            4096,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 1000000,
+            "active": 863636,
+            "spikes": 203687428,
+            "sprouted": 161617335,
+            "pruned": 160753808,
+            "fast": 863527,
+            "consolidated": 16615
+          }
+        }
+      ],
+      "retained": {
+        "rooms": [
+          0,
+          1,
+          8
+        ],
+        "language": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 40,
+            "reverse": 40,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ],
+        "poodle": [
+          "poodle",
+          "dog",
+          "mammal",
+          "animal"
+        ]
+      },
+      "withoutSlow": {
+        "rooms": [
+          0,
+          0,
+          0
+        ],
+        "language": [
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          }
+        ],
+        "poodle": [
+          "poodle"
+        ]
+      },
+      "peak_cuda_bytes": 52074496,
+      "total_s": 11.646
+    },
+    {
+      "strategy": {
+        "total": 256,
+        "contexts": 32,
+        "cold": 0,
+        "noReward": 0,
+        "learned": 256,
+        "reversed": 0,
+        "retrained": 256
+      },
+      "navigation": [
+        {
+          "seed": 81201,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 87,
+            "meals": 2,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 45
+          }
+        },
+        {
+          "seed": 81202,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 92,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 43
+          }
+        },
+        {
+          "seed": 81203,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 59,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 41
+          }
+        }
+      ],
+      "language": {
+        "before": {
+          "ordered": 0,
+          "reverse": 0,
+          "pairs": 54,
+          "motor": 0,
+          "synonym": 0
+        },
+        "paired": {
+          "ordered": 54,
+          "reverse": 54,
+          "pairs": 54,
+          "motor": 6,
+          "synonym": 0
+        },
+        "after": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ]
+      },
+      "reading": [
+        "poodle",
+        "dog",
+        "mammal",
+        "animal"
+      ],
+      "replay": 345,
+      "checkpoint": "8d5410875f18cc48f4d04f30ec90c66d6deb5fc16e15d541a25c6a8cceb3c61a",
+      "trained": {
+        "cells": 5000000,
+        "active": 8523,
+        "spikes": 32983,
+        "sprouted": 10128,
+        "pruned": 1772,
+        "fast": 8356,
+        "consolidated": 3630
+      },
+      "study_s": 9.2471,
+      "tutoring": {
+        "active": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        },
+        "random": {
+          "before": 288,
+          "after": 315,
+          "unknown": 69,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 295
+        },
+        "coverage": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        }
+      },
+      "stream": [
+        {
+          "count": 100000,
+          "seconds": 0.0098,
+          "first": [
+            4095,
+            1,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 5000000,
+            "active": 1198707,
+            "spikes": 1427708,
+            "sprouted": 1322123,
+            "pruned": 123569,
+            "fast": 1198554,
+            "consolidated": 16720
+          }
+        },
+        {
+          "count": 1000000,
+          "seconds": 0.0829,
+          "first": [
+            55,
+            4041,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 5000000,
+            "active": 4133360,
+            "spikes": 12046928,
+            "sprouted": 11420062,
+            "pruned": 7286829,
+            "fast": 4133233,
+            "consolidated": 16720
+          }
+        },
+        {
+          "count": 5000000,
+          "seconds": 0.28401,
+          "first": [
+            0,
+            4096,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 5000000,
+            "active": 4318149,
+            "spikes": 47638328,
+            "sprouted": 45344243,
+            "pruned": 41026217,
+            "fast": 4318026,
+            "consolidated": 16720
+          }
+        },
+        {
+          "count": 24000000,
+          "seconds": 1.41802,
+          "first": [
+            0,
+            4096,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 5000000,
+            "active": 4318182,
+            "spikes": 207950408,
+            "sprouted": 198141253,
+            "pruned": 193823194,
+            "fast": 4318059,
+            "consolidated": 16720
+          }
+        }
+      ],
+      "retained": {
+        "rooms": [
+          0,
+          0,
+          0
+        ],
+        "language": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ],
+        "poodle": [
+          "poodle",
+          "dog",
+          "mammal",
+          "animal"
+        ]
+      },
+      "withoutSlow": {
+        "rooms": [
+          0,
+          0,
+          0
+        ],
+        "language": [
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          }
+        ],
+        "poodle": [
+          "poodle"
+        ]
+      },
+      "peak_cuda_bytes": 155080704,
+      "total_s": 11.165
+    },
+    {
+      "strategy": {
+        "total": 256,
+        "contexts": 32,
+        "cold": 0,
+        "noReward": 0,
+        "learned": 256,
+        "reversed": 0,
+        "retrained": 256
+      },
+      "navigation": [
+        {
+          "seed": 81201,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 87,
+            "meals": 2,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 45
+          }
+        },
+        {
+          "seed": 81202,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 92,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 43
+          }
+        },
+        {
+          "seed": 81203,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 59,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 41
+          }
+        }
+      ],
+      "language": {
+        "before": {
+          "ordered": 0,
+          "reverse": 0,
+          "pairs": 54,
+          "motor": 0,
+          "synonym": 0
+        },
+        "paired": {
+          "ordered": 54,
+          "reverse": 54,
+          "pairs": 54,
+          "motor": 6,
+          "synonym": 0
+        },
+        "after": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ]
+      },
+      "reading": [
+        "poodle",
+        "dog",
+        "mammal",
+        "animal"
+      ],
+      "replay": 351,
+      "checkpoint": "cbcc17cd58f214ba91f2167ccb67633c81cb78950dad02864f0a0e2d69acb47c",
+      "trained": {
+        "cells": 20000000,
+        "active": 8613,
+        "spikes": 33543,
+        "sprouted": 10221,
+        "pruned": 1767,
+        "fast": 8454,
+        "consolidated": 3784
+      },
+      "study_s": 9.3004,
+      "tutoring": {
+        "active": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        },
+        "random": {
+          "before": 288,
+          "after": 315,
+          "unknown": 69,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 295
+        },
+        "coverage": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        }
+      },
+      "stream": [
+        {
+          "count": 100000,
+          "seconds": 0.01113,
+          "first": [
+            4096,
+            0,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 20000000,
+            "active": 1348765,
+            "spikes": 1440744,
+            "sprouted": 1385046,
+            "pruned": 36436,
+            "fast": 1348610,
+            "consolidated": 16820
+          }
+        },
+        {
+          "count": 1000000,
+          "seconds": 0.08102,
+          "first": [
+            3882,
+            214,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 20000000,
+            "active": 9506210,
+            "spikes": 13322368,
+            "sprouted": 13115376,
+            "pruned": 3609295,
+            "fast": 9506081,
+            "consolidated": 16820
+          }
+        },
+        {
+          "count": 5000000,
+          "seconds": 0.35328,
+          "first": [
+            11,
+            4085,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 20000000,
+            "active": 16924392,
+            "spikes": 57869503,
+            "sprouted": 57105132,
+            "pruned": 40180854,
+            "fast": 16924278,
+            "consolidated": 16820
+          }
+        },
+        {
+          "count": 24000000,
+          "seconds": 1.58959,
+          "first": [
+            0,
+            4096,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 20000000,
+            "active": 17272687,
+            "spikes": 223659051,
+            "sprouted": 220906752,
+            "pruned": 203634178,
+            "fast": 17272574,
+            "consolidated": 16820
+          }
+        }
+      ],
+      "retained": {
+        "rooms": [
+          0,
+          0,
+          0
+        ],
+        "language": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ],
+        "poodle": [
+          "poodle",
+          "dog",
+          "mammal",
+          "animal"
+        ]
+      },
+      "withoutSlow": {
+        "rooms": [
+          0,
+          0,
+          0
+        ],
+        "language": [
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          }
+        ],
+        "poodle": [
+          "poodle"
+        ]
+      },
+      "peak_cuda_bytes": 601194496,
+      "total_s": 11.468
+    },
+    {
+      "strategy": {
+        "total": 256,
+        "contexts": 32,
+        "cold": 0,
+        "noReward": 0,
+        "learned": 256,
+        "reversed": 0,
+        "retrained": 256
+      },
+      "navigation": [
+        {
+          "seed": 81201,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 87,
+            "meals": 2,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 45
+          }
+        },
+        {
+          "seed": 81202,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 92,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 23,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 43
+          }
+        },
+        {
+          "seed": 81203,
+          "before": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 0,
+            "meals": 0,
+            "surprises": 0
+          },
+          "curious": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "random": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 59,
+            "meals": 0,
+            "surprises": 0
+          },
+          "silenced": {
+            "success": 0,
+            "failed": 0,
+            "unknown": 8,
+            "steps": 0,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "changed": {
+            "success": 0,
+            "failed": 8,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 22,
+            "surprises": 0
+          },
+          "relearned": {
+            "success": 8,
+            "failed": 0,
+            "unknown": 0,
+            "steps": 52,
+            "observations": 102,
+            "meals": 44,
+            "surprises": 41
+          }
+        }
+      ],
+      "language": {
+        "before": {
+          "ordered": 0,
+          "reverse": 0,
+          "pairs": 54,
+          "motor": 0,
+          "synonym": 0
+        },
+        "paired": {
+          "ordered": 54,
+          "reverse": 54,
+          "pairs": 54,
+          "motor": 6,
+          "synonym": 0
+        },
+        "after": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ]
+      },
+      "reading": [
+        "poodle",
+        "dog",
+        "mammal",
+        "animal"
+      ],
+      "replay": 355,
+      "checkpoint": "78a04032243e8da6e91879a38368ca3fe1824d2ea4d96ad08d2b9ac81953fb0d",
+      "trained": {
+        "cells": 100000000,
+        "active": 8502,
+        "spikes": 33541,
+        "sprouted": 10114,
+        "pruned": 1777,
+        "fast": 8337,
+        "consolidated": 3844
+      },
+      "study_s": 9.2243,
+      "tutoring": {
+        "active": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        },
+        "random": {
+          "before": 288,
+          "after": 315,
+          "unknown": 69,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 295
+        },
+        "coverage": {
+          "before": 288,
+          "after": 384,
+          "unknown": 0,
+          "budget": 96,
+          "corrected": 24,
+          "unaffected": 360
+        }
+      },
+      "stream": [
+        {
+          "count": 100000,
+          "seconds": 0.01195,
+          "first": [
+            4096,
+            0,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 100000000,
+            "active": 1393976,
+            "spikes": 1444863,
+            "sprouted": 1403221,
+            "pruned": 9408,
+            "fast": 1393813,
+            "consolidated": 16892
+          }
+        },
+        {
+          "count": 1000000,
+          "seconds": 0.08913,
+          "first": [
+            4096,
+            0,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 100000000,
+            "active": 12783652,
+            "spikes": 13762007,
+            "sprouted": 13688320,
+            "pruned": 904823,
+            "fast": 12783497,
+            "consolidated": 16892
+          }
+        },
+        {
+          "count": 5000000,
+          "seconds": 0.39693,
+          "first": [
+            3884,
+            212,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 100000000,
+            "active": 47482676,
+            "spikes": 66292815,
+            "sprouted": 66082111,
+            "pruned": 18599572,
+            "fast": 47482539,
+            "consolidated": 16892
+          }
+        },
+        {
+          "count": 24000000,
+          "seconds": 1.81802,
+          "first": [
+            6,
+            4090,
+            4096
+          ],
+          "recent": [
+            4096,
+            0,
+            4096
+          ],
+          "stats": {
+            "cells": 100000000,
+            "active": 84344806,
+            "spikes": 278669492,
+            "sprouted": 277919994,
+            "pruned": 193575308,
+            "fast": 84344686,
+            "consolidated": 16892
+          }
+        }
+      ],
+      "retained": {
+        "rooms": [
+          0,
+          0,
+          8
+        ],
+        "language": [
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          },
+          {
+            "ordered": 54,
+            "reverse": 54,
+            "pairs": 54,
+            "motor": 6,
+            "synonym": 1
+          }
+        ],
+        "poodle": [
+          "poodle",
+          "dog",
+          "mammal",
+          "animal"
+        ]
+      },
+      "withoutSlow": {
+        "rooms": [
+          0,
+          0,
+          0
+        ],
+        "language": [
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          },
+          {
+            "ordered": 0,
+            "reverse": 0,
+            "pairs": 54,
+            "motor": 0,
+            "synonym": 0
+          }
+        ],
+        "poodle": [
+          "poodle"
+        ]
+      },
+      "peak_cuda_bytes": 3003671040,
+      "total_s": 11.732
+    }
+  ]
+}

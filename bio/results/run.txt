@@ -1,0 +1,12 @@
+NGVERIFIED 63cf026b767f3eaa034b988712553bdd2dfbe4e1 a2da2e10fed1b07c4b757ec680c7ff939c61125e05ad4d457a978eeb8e95559c
+DEVICE {'torch': '2.5.1+cu124', 'python': '3.11.10', 'device': 'cuda', 'hardware': 'NVIDIA GeForce RTX 4070 Ti', 'cuda': '12.4', 'gradients': False, 'runs': []}
+STUDIED 1000000 e55996e3f2d836f202c85da7d6d28a77c7e9cb7e66f396fc4a6b59233ca54b23 9.7701
+STRESSED 1000000 {'cells': 1000000, 'active': 863636, 'spikes': 203687428, 'sprouted': 161617335, 'pruned': 160753808, 'fast': 863527, 'consolidated': 16615}
+STUDIED 5000000 8d5410875f18cc48f4d04f30ec90c66d6deb5fc16e15d541a25c6a8cceb3c61a 9.2471
+STRESSED 5000000 {'cells': 5000000, 'active': 4318182, 'spikes': 207950408, 'sprouted': 198141253, 'pruned': 193823194, 'fast': 4318059, 'consolidated': 16720}
+STUDIED 20000000 cbcc17cd58f214ba91f2167ccb67633c81cb78950dad02864f0a0e2d69acb47c 9.3004
+STRESSED 20000000 {'cells': 20000000, 'active': 17272687, 'spikes': 223659051, 'sprouted': 220906752, 'pruned': 203634178, 'fast': 17272574, 'consolidated': 16820}
+STUDIED 100000000 78a04032243e8da6e91879a38368ca3fe1824d2ea4d96ad08d2b9ac81953fb0d 9.2243
+STRESSED 100000000 {'cells': 100000000, 'active': 84344806, 'spikes': 278669492, 'sprouted': 277919994, 'pruned': 193575308, 'fast': 84344686, 'consolidated': 16892}
+NGSHA results 0fca5e6280c6e4cae1859aff822608d7ad112e3893abbd9e302059e5fbbd37d6
+NGDONE

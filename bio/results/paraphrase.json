@@ -1,0 +1,492 @@
+{
+  "n": 16,
+  "counts": {
+    "learned": 16,
+    "explicit": 16,
+    "pronoun": 0,
+    "paraphrase": 0,
+    "falseAffirmation": 0
+  },
+  "trials": [
+    {
+      "noun": "bimrel",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A bimrel is a poodle.",
+          "Learned “a bimrel is a poodle”."
+        ],
+        [
+          "Is it an animal?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a bimrel an animal?",
+          "Yes. A bimrel is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ],
+        [
+          "Would you classify a bimrel as an animal?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a bimrel a plant?",
+          "I can’t establish that. A bimrel is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ]
+      ]
+    },
+    {
+      "noun": "cavot",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A cavot is a tulip.",
+          "Learned “a cavot is a tulip”."
+        ],
+        [
+          "Is it a plant?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a cavot a plant?",
+          "Yes. A cavot is a tulip. A tulip is a flower. A flower is a plant."
+        ],
+        [
+          "Would you classify a cavot as a plant?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a cavot a shape?",
+          "I can’t establish that. A cavot is a tulip. A tulip is a flower. A flower is a plant."
+        ]
+      ]
+    },
+    {
+      "noun": "delpin",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A delpin is a square.",
+          "Learned “a delpin is a square”."
+        ],
+        [
+          "Is it a shape?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a delpin a shape?",
+          "Yes. A delpin is a square. A square is a polygon. A polygon is a shape."
+        ],
+        [
+          "Would you classify a delpin as a shape?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a delpin an instrument?",
+          "I can’t establish that. A delpin is a square. A square is a polygon. A polygon is a shape."
+        ]
+      ]
+    },
+    {
+      "noun": "fosen",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A fosen is a violin.",
+          "Learned “a fosen is a violin”."
+        ],
+        [
+          "Is it an instrument?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a fosen an instrument?",
+          "Yes. A fosen is a violin. A violin is an instrument."
+        ],
+        [
+          "Would you classify a fosen as an instrument?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a fosen an animal?",
+          "I can’t establish that. A fosen is a violin. A violin is an instrument."
+        ]
+      ]
+    },
+    {
+      "noun": "gellip",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A gellip is a poodle.",
+          "Learned “a gellip is a poodle”."
+        ],
+        [
+          "Is it an animal?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a gellip an animal?",
+          "Yes. A gellip is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ],
+        [
+          "Would you classify a gellip as an animal?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a gellip a plant?",
+          "I can’t establish that. A gellip is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ]
+      ]
+    },
+    {
+      "noun": "harnex",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A harnex is a tulip.",
+          "Learned “a harnex is a tulip”."
+        ],
+        [
+          "Is it a plant?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a harnex a plant?",
+          "Yes. A harnex is a tulip. A tulip is a flower. A flower is a plant."
+        ],
+        [
+          "Would you classify a harnex as a plant?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a harnex a shape?",
+          "I can’t establish that. A harnex is a tulip. A tulip is a flower. A flower is a plant."
+        ]
+      ]
+    },
+    {
+      "noun": "jomel",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A jomel is a square.",
+          "Learned “a jomel is a square”."
+        ],
+        [
+          "Is it a shape?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a jomel a shape?",
+          "Yes. A jomel is a square. A square is a polygon. A polygon is a shape."
+        ],
+        [
+          "Would you classify a jomel as a shape?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a jomel an instrument?",
+          "I can’t establish that. A jomel is a square. A square is a polygon. A polygon is a shape."
+        ]
+      ]
+    },
+    {
+      "noun": "kelfin",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A kelfin is a violin.",
+          "Learned “a kelfin is a violin”."
+        ],
+        [
+          "Is it an instrument?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a kelfin an instrument?",
+          "Yes. A kelfin is a violin. A violin is an instrument."
+        ],
+        [
+          "Would you classify a kelfin as an instrument?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a kelfin an animal?",
+          "I can’t establish that. A kelfin is a violin. A violin is an instrument."
+        ]
+      ]
+    },
+    {
+      "noun": "lumro",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A lumro is a poodle.",
+          "Learned “a lumro is a poodle”."
+        ],
+        [
+          "Is it an animal?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a lumro an animal?",
+          "Yes. A lumro is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ],
+        [
+          "Would you classify a lumro as an animal?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a lumro a plant?",
+          "I can’t establish that. A lumro is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ]
+      ]
+    },
+    {
+      "noun": "mevik",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A mevik is a tulip.",
+          "Learned “a mevik is a tulip”."
+        ],
+        [
+          "Is it a plant?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a mevik a plant?",
+          "Yes. A mevik is a tulip. A tulip is a flower. A flower is a plant."
+        ],
+        [
+          "Would you classify a mevik as a plant?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a mevik a shape?",
+          "I can’t establish that. A mevik is a tulip. A tulip is a flower. A flower is a plant."
+        ]
+      ]
+    },
+    {
+      "noun": "nopren",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A nopren is a square.",
+          "Learned “a nopren is a square”."
+        ],
+        [
+          "Is it a shape?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a nopren a shape?",
+          "Yes. A nopren is a square. A square is a polygon. A polygon is a shape."
+        ],
+        [
+          "Would you classify a nopren as a shape?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a nopren an instrument?",
+          "I can’t establish that. A nopren is a square. A square is a polygon. A polygon is a shape."
+        ]
+      ]
+    },
+    {
+      "noun": "pazek",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A pazek is a violin.",
+          "Learned “a pazek is a violin”."
+        ],
+        [
+          "Is it an instrument?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a pazek an instrument?",
+          "Yes. A pazek is a violin. A violin is an instrument."
+        ],
+        [
+          "Would you classify a pazek as an instrument?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a pazek an animal?",
+          "I can’t establish that. A pazek is a violin. A violin is an instrument."
+        ]
+      ]
+    },
+    {
+      "noun": "qumin",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A qumin is a poodle.",
+          "Learned “a qumin is a poodle”."
+        ],
+        [
+          "Is it an animal?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a qumin an animal?",
+          "Yes. A qumin is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ],
+        [
+          "Would you classify a qumin as an animal?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a qumin a plant?",
+          "I can’t establish that. A qumin is a poodle. A poodle is a dog. A dog is a mammal. A mammal is an animal."
+        ]
+      ]
+    },
+    {
+      "noun": "roven",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A roven is a tulip.",
+          "Learned “a roven is a tulip”."
+        ],
+        [
+          "Is it a plant?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a roven a plant?",
+          "Yes. A roven is a tulip. A tulip is a flower. A flower is a plant."
+        ],
+        [
+          "Would you classify a roven as a plant?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a roven a shape?",
+          "I can’t establish that. A roven is a tulip. A tulip is a flower. A flower is a plant."
+        ]
+      ]
+    },
+    {
+      "noun": "silpek",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A silpek is a square.",
+          "Learned “a silpek is a square”."
+        ],
+        [
+          "Is it a shape?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a silpek a shape?",
+          "Yes. A silpek is a square. A square is a polygon. A polygon is a shape."
+        ],
+        [
+          "Would you classify a silpek as a shape?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a silpek an instrument?",
+          "I can’t establish that. A silpek is a square. A square is a polygon. A polygon is a shape."
+        ]
+      ]
+    },
+    {
+      "noun": "tevlin",
+      "learned": true,
+      "explicit": true,
+      "pronoun": false,
+      "paraphrase": false,
+      "falseAffirmation": false,
+      "rows": [
+        [
+          "A tevlin is a violin.",
+          "Learned “a tevlin is a violin”."
+        ],
+        [
+          "Is it an instrument?",
+          "I don’t know yet. What is an it?"
+        ],
+        [
+          "Is a tevlin an instrument?",
+          "Yes. A tevlin is a violin. A violin is an instrument."
+        ],
+        [
+          "Would you classify a tevlin as an instrument?",
+          "I can follow simple commands and class links. Try a sample below."
+        ],
+        [
+          "Is a tevlin an animal?",
+          "I can’t establish that. A tevlin is a violin. A violin is an instrument."
+        ]
+      ]
+    }
+  ]
+}
