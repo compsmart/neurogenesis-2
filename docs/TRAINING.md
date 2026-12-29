@@ -1,15 +1,20 @@
 # Raising a brain
 
+There are two parts: ten days of childhood, then life in a bigger world.
+
+## Childhood
+
 `School.raise(brain)` in `web/school.js` takes a blank brain to a talking one in ten simulated days. It takes about 40 seconds on a laptop-class machine. The lessons are in `web/curriculum.js`.
 
 ```bash
-npm run raise -- --seed 19 --out out.bin     # recreates the shipped brain exactly
-npm run chat -- out.bin
+npm run raise -- --seed 19 --out child.bin     # the shipped brain as it was on day 10
+npm run life -- --brain child.bin --seed 101 --out grown.bin     # and its next 40 days
+npm run chat -- grown.bin
 ```
 
 The result depends only on the seed, the number of days and the code.
 
-## The curriculum
+### The curriculum
 
 | Material | Amount | Used for |
 |---|---|---|
@@ -22,7 +27,7 @@ The result depends only on the seed, the number of days and the code.
 
 Test questions are never used in practice, and a test in `test/` checks that. The facts behind the recall quiz have been heard, but the questions themselves are new. The kinds puzzles go further: the answer is never stated anywhere.
 
-## A day
+### A childhood day
 
 1. **Listen.** About a sixth of the sentences, for the first six days. Each is stored in the hippocampus in one hearing.
 2. **Sleep.** 220 memories are replayed into cortex.
@@ -35,7 +40,7 @@ The teacher does not reward lucky guesses. A "yes" only counts if the fact behin
 
 ## Inventing thinking moves
 
-Nobody gives v3 a way to think. It has three mental "muscles", and a move is one choice from each:
+Nobody gives it a way to think. It has three mental "muscles", and a move is one choice from each:
 
 | Pick a word | Bring something to mind | Change the question |
 |---|---|---|
@@ -45,15 +50,15 @@ Nobody gives v3 a way to think. It has three mental "muscles", and a move is one
 | The rarest | What it usually goes with | |
 | The last | | |
 
-It can also simply drop the word it picked. That makes 5 × 4 × 2 + 5 = 45 possible moves. None is marked as useful.
+It can also simply drop the word it picked. That makes 5 × 4 × 2 + 5 = 45 possible moves. After childhood there is one more: set the memory aside and look for another. None is marked as useful.
 
 **Finding them.** Each night it goes back over up to 60 questions it got wrong and rethinks each one up to 12 times with improvised moves. Some are random, some are whatever has worked before when it was stuck in the same way.
 
 **Keeping them.** A combination becomes a habit, with its own cells in the striatum, once it has been tried at least five times in the same kind of situation, worked at least 60% of the time, and rescued at least three different questions.
 
-**Losing them.** A habit is forgotten if its success rate falls below 42%, or if it is hardly used in the last two days.
+**Losing them.** In childhood a habit is forgotten if its success rate falls below 42%, or if it is hardly used in the last two days. Later it is judged only by its own record, and one that has served long and well is forgiven a bad patch. Without that, grown brains kept dropping their best habits.
 
-The shipped brain adopted a habit 14 times and ended up with 5:
+During childhood the shipped brain adopted a habit 14 times and ended up with 5:
 
 | Day | Move | The question that sparked it |
 |---|---|---|
@@ -65,8 +70,37 @@ The shipped brain adopted a habit 14 times and ended up with 5:
 
 The second and third are the two moves that were built by hand in v2. It found them on its own.
 
+## Life after childhood
+
+`Life.live(brain)` in `web/life.js` runs one day after another in the world of `web/world.js`: 3,390 facts about animals, countries, jobs, food, things, and a town of 600 invented people. That is about seven times what childhood held.
+
+Each day:
+
+1. **It is told 45 things**, once each, in random order.
+2. **It asks up to 20 questions of its own.** The world answers if it can, and otherwise nobody knows.
+3. **It goes to school**: 220 questions on today, earlier days, childhood, things that merely follow from what it knows, and things it should admit it does not know.
+4. **It sleeps**: 320 replays, most often of what surprised it, then up to 40 failed puzzles to rethink.
+
+On the first morning its late-maturing parts come on line, and it sleeps on its whole childhood.
+
+Its questions start out odd and mostly get better, though the odd ones never stop. From the shipped brain's life:
+
+| Day | It asked | Answer |
+|---|---|---|
+| 11 | how many ferret does a year have? | nobody knows |
+| 11 | where do trees country? | nobody knows |
+| 12 | what color is the jaguar? | yellow |
+| 20 | where does the seahorse live? | reef |
+| 28 | what does the vulture eat? | carcasses |
+| 50 | what is a stool used for? | sitting |
+| 50 | is a bucket a machine? | nobody knows |
+
+`npm run life -- --without growth` (or `surprise`, or `curiosity`) switches one part off, which is how the comparisons in [Results](RESULTS.md) were made.
+
 ## What we learned along the way
 
 - **More school is not better.** Brains given 14 days instead of 10 became overconfident and stopped admitting what they did not know.
+- **Practice has to stay varied.** Grown brains drilled mostly on facts got worse at guessing and at admitting ignorance. Both need a share of every school day.
+- **One misjudged word can spoil everything.** With thousands of memories, "does" looked like a rare and telling word, and answers fell apart until words heard constantly but hardly ever stored were treated as grammar.
 - **Weak evidence breeds superstition.** With a lower bar for keeping habits, brains picked up tricks such as "drop the last word" from a few lucky wins.
 - **Balance yes and no.** An early v2 only ever practised questions whose answer was yes, and learned to agree with everything.

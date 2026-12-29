@@ -1,6 +1,6 @@
 'use strict';
 /* The same tests for every version.
-   node scripts/bench.js [v1|v2|v3|all] [--brain file] [--misses] */
+   node scripts/bench.js [v1|v2|v3|v4|all] [--brain file] [--misses] [--only "part of a test's name"] */
 const { engine, trained } = require('./load.js');
 const QUIZ = engine('v1').Curriculum.quiz, ODD = engine('v3').Curriculum.oddTest, NAMES = ['rex', 'bruno', 'misty', 'oscar', 'luna', 'ziggy', 'pepper', 'max', 'coco', 'toto', 'rufus', 'kiki'];
 const NEW = ['wug', 'dax', 'blick', 'fep', 'tove', 'gax', 'zib', 'plim', 'snark', 'florn', 'kleem', 'vorp'], LINKS = ['wug', 'dax', 'blick', 'fep', 'tove', 'gax', 'plim', 'florn', 'kleem', 'tass', 'norp', 'zib', 'splink', 'morv', 'trel', 'quim', 'brif', 'nurg', 'plost', 'vint', 'dorn', 'yark', 'gled', 'hask'];
@@ -13,6 +13,9 @@ const CHAIN = [['dog', 'what does X eat', 'the dog eats bones'], ['cat', 'what d
 const chain = depth => CHAIN.map(([kind, q, want, yn], i) => { const c = [NAMES[i], ...Array.from({ length: depth - 2 }, (_, j) => LINKS[(i * 5 + j * 7) % 24])]; return [c.map((n, j) => (j ? 'a ' : '') + n + ' is a ' + (c[j + 1] || kind)).reverse(), q.replace('X', NAMES[i]), t => t.includes(want) && (!yn || t.startsWith(yn))]; });
 const farm = ['the wug eats grass', 'the wug lives on the farm'], fruit = ['a blick is sweet', 'a blick is red', 'a blick grows on a tree'];
 
+/* four facts about someone and one about their job. Only by picking the right one of the four, then following it, can the question be answered */
+const SIFT = [['gorbo', 'zonker', 'depot'], ['milva', 'tinker', 'attic'], ['harlo', 'quiller', 'archive'], ['wexa', 'mudder', 'canal'], ['dimbo', 'sprocker', 'tunnel'], ['yelda', 'glazer', 'foundry'], ['orvo', 'fettler', 'quarry'], ['kasha', 'wainer', 'yard'], ['jarno', 'pegger', 'cellar'], ['silba', 'hooper', 'tower'], ['bexo', 'ragman', 'alley'], ['runa', 'lamper', 'pier'], ['tosko', 'skeller', 'vault'], ['velma', 'drover', 'ranch'], ['pinko', 'cutler', 'smithy'], ['ismo', 'ferrer', 'lagune']].map(([n, job, at], i) => { const l = [`${n} likes ${['tea', 'cake', 'bread', 'plums'][i % 4]}`, `${n} is a ${job}`, `${n} lives in ${['paris', 'rome', 'london', 'tokyo'][i % 4]}`, `${n} has a ${['cat', 'dog', 'horse', 'rabbit'][i % 4]}`]; return [[`a ${job} works in the ${at}`, ...l.slice(i % 4), ...l.slice(0, i % 4)], `where does ${n} work`, at]; });
+
 const TESTS = {
   'Recall quiz': heldOut(),
   'One new fact, asked back': [[['the wug eats plums'], 'what does the wug eat', 'plums'], [['the dax lives in the swamp'], 'where does the dax live', 'swamp'], [['the blick says zing'], 'who says zing', 'blick'], [['the fep is purple'], 'what color is the fep', 'purple'], [['a tove can swim'], 'can a tove swim', 'yes'], [['a gax can not swim'], 'can a gax swim', 'no'], [['a baby zib is called a zibling'], 'what is a baby zib called', 'zibling'], [['the plim is hot'], 'is the plim hot', 'yes'], [['my sister is called ana'], 'what is my sister called', 'ana'], [['the keys are in the drawer'], 'where are the keys', 'drawer'], [['tomas plays the drums'], 'what does tomas play', 'drums'], [['the ferry leaves at nine'], 'when does the ferry leave', 'nine']],
@@ -20,15 +23,17 @@ const TESTS = {
   'Joining two facts': JOIN.map(([k, q, a], i) => { const n = i % 2 ? ['rex', 'bruno', 'misty', 'oscar', 'luna', 'ziggy', 'pepper', 'max', 'coco', 'toto'][i >> 1] : 'a ' + NEW[i >> 1]; return [[`${n} is ${an(k)}`], q.replace('X', n), a]; }),
   'Chain of three facts': chain(3),
   'Chain of six facts': chain(6),
+  'Picking the right fact, then following it': SIFT,
   'Guessing by likeness': [[[...farm, 'a wug can jump'], 'what is a wug', 'animal'], [['the dax lives in the ocean', 'a dax can swim', 'the dax eats fish'], 'is a dax an animal', 'yes'], [fruit, 'what is a blick', 'fruit'], [['a fep is sweet', 'a fep grows on a tree', 'a fep is green'], 'is a fep a fruit', 'yes'], [['the tove eats meat', 'a tove can hunt', 'the tove lives in the forest'], 'what is a tove', 'animal'], [['the gax is brown', 'the gax eats seeds', 'a gax can fly'], 'is a gax an animal', 'yes'], [['a zib grows on a tree', 'a zib is yellow', 'a zib is sweet'], 'what is a zib', 'fruit'], [['the plim says arf', 'the plim eats bones', 'a plim can run'], 'what is a plim', 'animal'], [['we work on blursday', 'blursday comes after friday', 'saturday comes after blursday'], 'what is blursday', 'day'], [['twelvy is more than ten', 'twelvy comes after ten'], 'what is twelvy', 'number']],
   'Knowing when to say no': [[['rex is a dog'], 'is rex a cat', 'no'], [['rex is a dog'], 'is rex a dog', 'yes'], [['bruno is a bird'], 'is bruno a fish', 'no'], [['misty is a horse'], 'is misty a plant', 'no'], [['misty is a horse'], 'is misty an animal', 'yes'], [[], 'is a frog a bird', 'no'], [[], 'is an owl an animal', 'yes'], [[], 'is a carrot an animal', 'no'], [['a blick is sweet', 'a blick grows on a tree', 'a blick is red'], 'is a blick an animal', 'no'], [farm, 'is a wug a color', 'no'], [farm, 'is a wug an animal', 'yes'], [['toto is a monkey'], 'is toto a robot', 'no']],
   'Admitting it does not know': ['what does the glorp eat', 'where does the splink live', 'is a morv hot', 'can a trel fly', 'who is zandor', 'what color is the quim', 'what is a brif', 'does the nurg swim', 'when does the plost shine', 'how many legs does a vint have'].map(q => [[], q, 'dunno']),
 };
 const right = (text, want) => typeof want === 'function' ? want(text) : want === 'yes' || want === 'no' ? text.startsWith(want) : want === 'dunno' ? text.startsWith('i do not know') : text.split(/[ .,?]+/).includes(want);
 
-function run(version, bytes, misses) {
+function run(version, bytes, misses, only) {
   const { Brain } = engine(version), go = Brain.finish, out = {};
   for (const [name, items] of Object.entries(TESTS)) {
+    if (only && !name.includes(only)) { out[name] = [0, 0]; continue; }
     let k = 0; const bad = [];
     for (const [teach, q, want] of items) { const x = Brain.load(bytes); for (const s of teach) go(x.turn(s)); const t = go(x.turn(q + '?')).text; if (right(t, want)) k++; else bad.push(`    ${teach.length ? teach.join('. ') + '. ' : ''}${q}?  ->  ${t}`); }
     out[name] = [k, items.length]; if (misses && bad.length) console.log(`${version} ${name}\n${bad.join('\n')}`);
@@ -44,9 +49,9 @@ function run(version, bytes, misses) {
 module.exports = { run, TESTS };
 
 if (require.main === module) {
-  const which = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all', i = process.argv.indexOf('--brain'), file = i > 0 ? process.argv[i + 1] : undefined, list = which === 'all' ? ['v1', 'v2', 'v3'] : [which];
-  const res = list.map(v => run(v, trained(v, file), process.argv.includes('--misses'))), pc = ([k, n]) => `${Math.round(k / n * 100)}% (${k}/${n})`;
-  const row = (a, l) => console.log(a.padEnd(30) + l.map(x => String(x).padStart(18)).join(''));
-  row('', list); for (const t of Object.keys(TESTS)) row(t, res.map(r => pc(r[t])));
+  const which = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all', i = process.argv.indexOf('--brain'), file = i > 0 ? process.argv[i + 1] : undefined, o = process.argv.indexOf('--only'), only = o > 0 ? process.argv[o + 1] : null, list = which === 'all' ? ['v1', 'v2', 'v3', 'v4'] : [which];
+  const res = list.map(v => run(v, trained(v, file), process.argv.includes('--misses'), only)), pc = ([k, n]) => `${Math.round(k / n * 100)}% (${k}/${n})`;
+  const row = (a, l) => console.log(a.padEnd(44) + l.map(x => String(x).padStart(18)).join(''));
+  row('', list); for (const t of Object.keys(TESTS)) if (res[0][t][1]) row(t, res.map(r => pc(r[t])));
   row('Signals per answer', res.map(r => r.cost.signals.toLocaleString('en'))); row('Spikes per cell per second', res.map(r => r.cost.hz)); row('Cells', res.map(r => r.cost.cells.toLocaleString('en'))); row('Learned synapses', res.map(r => r.cost.synapses.toLocaleString('en')));
 }

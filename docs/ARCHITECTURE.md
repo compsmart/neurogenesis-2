@@ -12,25 +12,28 @@ In regions where cells compete, the strongest fire first and inhibition then wip
 
 ## Regions
 
-| Code | Region | Cells | Job |
-|---|---|---|---|
-| `vis` | Visual cortex | 1,000 | Detects letter pairs and word length |
-| `wer` | Wernicke's area | 3,375 | Recognises whole words, 3 cells each. A new word recruits fresh cells |
-| `con` | Temporal cortex | 3,375 | Word meanings, 3 cells each |
-| `hub` | Temporal pole | 3,750 | Concept cells shared by words that are used alike |
-| `pfc` | Prefrontal cortex | 2,250 | Holds the sentence in mind |
-| `seq` | Parietal cortex | 6,250 | Fires for one word right after another |
-| `cer` | Cerebellum | 5,000 | Fires for an exact run of three words |
-| `bro` | Broca's area | 3,375 | Word clusters race, and the first to fire is said |
-| `hip` | Hippocampus | 15,000 | Stores each sentence in one go |
-| `acc` | Cingulate cortex | 1,000 | Combines the evidence about how the search is going |
-| `str` | Striatum | 840 | Picks an answer or a thinking move, trained by dopamine |
-| `amy` | Amygdala | 112 | Joy, fear and tiredness |
-| `mod` | Brainstem | 540 | Dopamine, acetylcholine and noradrenaline |
+Sizes are for the shipped brain on day 10 and day 50. Regions marked with a plus grow.
+
+| Code | Region | Day 10 | Day 50 | Job |
+|---|---|---|---|---|
+| `vis` | Visual cortex | 1,000 | 1,000 | Detects letter pairs and word length |
+| `wer` + | Wernicke's area | 3,375 | 6,750 | Recognises whole words, 3 cells each. A new word recruits fresh cells |
+| `con` + | Temporal cortex | 3,375 | 6,750 | Word meanings, 3 cells each |
+| `hub` | Temporal pole | 3,750 | 3,750 | Concept cells shared by words that are used alike |
+| `pfc` + | Prefrontal cortex | 2,250 | 4,500 | Holds the sentence in mind |
+| `seq` + | Parietal cortex | 6,250 | 28,750 | Fires for one word right after another |
+| `cer` + | Cerebellum | 5,000 | 45,000 | Fires for an exact run of three words |
+| `bro` + | Broca's area | 3,375 | 6,750 | Word clusters race, and the first to fire is said |
+| `hip` + | Hippocampus | 15,000 | 196,875 | Stores each sentence in one go |
+| `acc` | Cingulate cortex | 1,000 | 1,000 | Combines the evidence about how the search is going |
+| `str` | Striatum | 870 | 870 | Picks an answer or a thinking move, trained by dopamine |
+| `amy` | Amygdala | 112 | 112 | Joy, fear and tiredness |
+| `mod` | Brainstem | 540 | 540 | Dopamine, acetylcholine and noradrenaline |
+| `ang` | Angular gyrus | 15,000 | 15,000 | What is usually said next about this kind of thing. Silent in childhood |
 
 One cell in five is inhibitory, except in the brainstem.
 
-There are about 2.1 million fixed synapses, laid down at random before "birth", and about 835,000 learned ones in the shipped brain. That is roughly 64 per cell. Real neurons have thousands.
+There are about 2.1 million fixed synapses, laid down at random before "birth". Learned ones go from about 835,000 on day 10 to 3.9 million on day 50. Real neurons have thousands each; these have a dozen or two.
 
 ## Learned connections
 
@@ -46,6 +49,8 @@ Each bundle of learned synapses is a `Tract`. The ones that matter most:
 | `hint` | `seq`, `con` | Kind of question to kind of answer |
 | `kin` | `con`, `con` | Words spelled alike, such as cow and cows |
 | `bi`, `tri`, `quad` | `con`, `seq`, `cer` to `bro` | Which word usually comes next |
+| `gist` | `ang`, `bro` | What is usually said next about this kind of thing |
+| `query` | `con`, `hip` | Word to the questions it has heard about it |
 | `go` | `acc`, `str` | Situation to action. Changed only by dopamine |
 | `feel` | `con`, `amy` | Word to feeling |
 
@@ -65,7 +70,35 @@ If you tell it something instead, it stores the sentence. A sentence of six word
 
 The hippocampus learns a sentence in one hearing. Cortex learns slowly, by nudging the odds of which word follows which. During sleep the hippocampus replays memories, and cortex learns from the replays.
 
-So a new fact depends on the hippocampus until the brain has slept. When all 12,000 memory cells are in use, the oldest and least needed memories are overwritten.
+So a new fact depends on the hippocampus until the brain has slept.
+
+## Growing
+
+Up to v3 every region had a fixed size, and a full brain had to forget in order to learn. From v4 a region gets more cells when it needs them.
+
+- **Words.** When every word group is taken, the word areas sprout a patch of 150 more (`moreWords`).
+- **Memories.** When fewer than a fifth of the memory cells are free, the hippocampus grows by 15% (`moreMemory`). Nothing is overwritten while there are fresh cells.
+- **Word order.** This one is driven by surprise. During sleep, if a replayed word still comes as a surprise and the cells in charge are shared by many other phrases, that run of words gets six newborn cells of its own (`sprout`). They answer only to that run, and speak louder than the shared ones.
+
+Old cells keep their place and their synapses. What counts as a "common" word also shifts as memory fills up, otherwise words such as "lives" would end up looking like grammar.
+
+## Surprise
+
+Before each word arrives, cortex already holds the odds of what comes next. `surprise(w)` is how far those odds were from the word that came. It sets how strongly synapses change, how often a sentence is replayed at night, where newborn cells go, and which words become interesting.
+
+The angular gyrus lets it predict by kind. A cell there is lit by one concept cell of the thing being talked about plus the last two words. An otter shares concept cells with other animals, so what is usually said about them is expected of the otter too.
+
+## Curiosity
+
+`wonderAbout` puts a question together and is not given any templates.
+
+1. **Pick a thing** that has been part of a lot of surprise lately.
+2. **Find things like it**, using the shared concept cells.
+3. **Recall what has been asked about those**, and swap the new thing in. "What does the badger eat?" becomes "what does the otter eat?"
+4. **Drop it if it already knows** the answer, or can work it out.
+5. **Judge the odds** that anyone has an answer. This hunch is learned with dopamine, for each sort of question and kind of thing.
+
+If the reply is a word or two, `phrase` turns it into a sentence by recalling how the same thing is said about the similar one.
 
 ## What is a shortcut
 
@@ -78,4 +111,7 @@ These parts are designed or calculated directly. They do not emerge from spiking
 - **Inhibitory cells** fire in proportion to local activity, but their effect is applied to the whole region at once.
 - **The parts that thinking moves are made from** are built in, and so is the urge to keep going while a question is still open.
 - **Each word has cells of its own.** In a real brain a word is spread over far more cells, with much more overlap.
+- **Growth rules.** When and where to grow is decided by rule, and the amounts are fixed numbers.
+- **Asking** follows the five steps above in order. Only the choices within them are learned.
+- **Adolescence.** Growth in cortex, surprise, the angular gyrus and the "set that memory aside" move all switch on together after childhood (`adolescence()`).
 - **Settings** in `this.P` were tuned by random search. See [the limits](RESULTS.md#limits) for what that means for the scores.

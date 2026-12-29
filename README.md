@@ -1,17 +1,20 @@
 # Lofi brain
 
-A small simulated brain you can talk to. It has 45,867 spiking cells arranged in brain-like regions. It learns a fact from one sentence, sleeps to file its memories, and works out its own ways of thinking through trial and error. There is no backpropagation and there are no dependencies.
+A small simulated brain you can talk to. It learns a fact from one sentence, asks questions of its own, sleeps to file its memories, and works out its own ways of thinking through trial and error. When it runs short of room, it grows new cells: 60,897 on day 10 and 317,647 on day 50. There is no backpropagation and there are no dependencies.
 
-![Pixel drawing of the brain. Each pixel is one cell.](docs/brain.png)
+![Pixel drawing of the brain. Each dot stands for a few cells.](docs/brain.png)
 
 ```
-you    bella is a poodle
+you    marcus is a nurse
 brain  i will remember that
-you    what does bella eat?
-brain  bella is a poodle. a poodle is a dog. the dog eats bones
+brain  where does marcus live?
+you    porto
+brain  marcus lives in porto
+you    where does marcus work?
+brain  marcus is a nurse. a nurse works in the hospital
 ```
 
-It is a toddler, not a language model: 491 words and short facts. What makes it interesting is how it gets there.
+It is not a language model: it knows 1,671 words and about 2,500 short facts. What makes it interesting is how it gets there.
 
 ## Try it
 
@@ -20,42 +23,48 @@ You need Node 20 or later. There is nothing to install.
 ```bash
 npm start           # the interactive page, at http://127.0.0.1:8080
 npm run chat        # talk to it in a terminal (:help lists the commands)
-npm run raise       # raise a brain from nothing, about 40 seconds
-npm run bench       # the same tests on all three versions, about a minute
+npm run raise       # childhood: raise a brain from nothing, about 40 seconds
+npm run life        # the next 40 days, about 5 minutes
+npm run bench       # the same tests on every version, a few minutes
 npm run amnesia     # does sleep protect new memories?
 npm test
 ```
 
 ## What it does
 
+- **Grows.** Each region sprouts new cells when it fills up or keeps being surprised. After 40 days in a bigger world it still knew over 99% of what it had been told. The same brain without growth had lost 95% of it, and most of its childhood too.
+- **Asks.** It notices gaps, makes up a question by thinking of something similar, and learns from your answer.
 - **Learns in one go.** Each new sentence recruits its own cells in the hippocampus.
 - **Sleeps.** At night it replays the day into cortex. Silence the hippocampus straight after it learns 12 new facts and all 12 are gone. Let it sleep first and 11 survive. Nothing in the code says that should happen.
 - **Groups words by use.** Animals, colors, numbers and days end up sharing cells without being told what any of them are.
-- **Invents its own thinking moves.** It is born able to pick a word, bring something to mind and change the question. Those combine in 45 ways. It finds the useful ones by itself, and forgets the ones that stop working.
+- **Invents its own thinking moves.** It is born able to pick a word, bring something to mind and change the question. Those combine in 45 ways, plus one that arrives after childhood. It finds the useful ones by itself, and forgets the ones that stop working.
 - **Breaks like a brain.** Silence any region and see what fails.
 
 ## How well it works
 
-| Test | v1: no thinking | v2: moves built by hand | v3: moves it invented |
-|---|---|---|---|
-| Recall quiz (120 questions) | 92% | 96% | 94% |
-| Joining two facts (20) | 15% | 100% | 95% |
-| Following a chain of six facts (12) | 0% | 100% | 92% |
-| Guessing by likeness (10) | 0% | 90% | 60% |
-| Knowing when to say no (12) | 83% | 100% | 83% |
-| Odd wordings (28) | 57% | 61% | 61% |
-| Signals sent per answer | 92,023 | 22,088 | 42,578 |
+| Test | v1: no thinking | v2: moves built by hand | v3, or v4 on day 10 | v4 on day 50 |
+|---|---|---|---|---|
+| Picking the right fact, then following it (16) | 0% | 0% | 0% | 100% |
+| Joining two facts (20) | 15% | 100% | 95% | 100% |
+| Following a chain of six facts (12) | 0% | 100% | 92% | 75% |
+| Recall quiz on childhood facts (120) | 92% | 96% | 94% | 94% |
+| Odd wordings (28) | 57% | 61% | 61% | 64% |
+| Knowing when to say no (12) | 83% | 100% | 83% | 75% |
+| Guessing by likeness (10) | 0% | 90% | 60% | 60% |
+| Admitting it does not know (10) | 100% | 100% | 90% | 60% |
 
-The brain that taught itself comes close to the one designed by hand, but does not beat it. Most of these tests are small, and results vary between brains. [Results](docs/RESULTS.md) has the full picture, including 20 brains raised from different seeds.
+The first row is the point of v4. Nobody taught it that skill, and the code did not change between day 10 and day 50. It came from living.
+
+Not everything improved. It admits ignorance less often, and letting it choose its own questions taught it no more than a teacher choosing at random. Most of these tests are small, and results vary between brains. [Results](docs/RESULTS.md) has the full picture.
 
 ## Find your way around
 
 | Path | What it is |
 |---|---|
-| `web/` | The page and the current engine (v3). `brain.js` is the brain itself |
+| `web/` | The page and the current engine (v4). `brain.js` is the brain itself, `world.js` the world it lives in |
 | `scripts/` | Command-line tools |
 | `test/` | Tests |
-| `history/` | v1 and v2, kept so that the comparison can be re-run |
+| `history/` | v1 to v3, kept so that the comparison can be re-run |
 | `docs/` | How it works, how it is raised, and how well it does |
 
 - [Architecture](docs/ARCHITECTURE.md): the cells, the regions, what happens during one question, and which parts are shortcuts
