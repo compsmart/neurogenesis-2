@@ -1,17 +1,22 @@
 {
   "name": "neurogenesis-2",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "Lofi brain: a small spiking brain that learns from single sentences, asks its own questions, sleeps, and grows new cells",
+  "description": "Lofi brain: a small spiking brain that learns from single sentences, knows things by their properties, holds a short conversation, and keeps thinking when left alone",
   "scripts": {
     "start": "node scripts/serve.js",
     "chat": "node scripts/chat.js",
     "raise": "node scripts/raise.js",
     "life": "node scripts/life.js",
     "bench": "node scripts/bench.js",
+    "talk": "node scripts/talk.js",
+    "shapes": "node scripts/shapes.js",
+    "alone": "node scripts/alone.js",
     "amnesia": "node scripts/amnesia.js",
     "curious": "node scripts/curious.js",
     "test": "node --test"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -4,6 +4,7 @@
 (function (root) {
 'use strict';
 const Brain = root.Brain || require('./brain.js'), P = Brain.prototype;
+const PLACE = /^is (in|on|at|under|near|behind)$/;
 const SMALL = /^(a|an|the|very|now|also|usually|really)$/, NOTHING = /^(what|who|where|when|why|how|which|yes|no|my|your|if|then|we|it|he|she|they|there|this|that|hello|good)$/;
 
 /* one statement, taken apart: which thing, tied how, to what */
@@ -25,15 +26,16 @@ P.facet = function (tie, value) {                  // the cells for one property
 };
 P.learnFacet = function (thing, tie, value, e = 0.5) {
   if (this.R.prp.loss >= 1 || !(thing > 2)) return; const i = this.facet(tie, value);
-  if (/^is( now)? in$/.test(tie)) for (const f of this.facetsOf(thing)) if (f.tie === tie && f.value !== value) this.unlearn(thing, f.i);     // a thing is only ever in one place
+  if (PLACE.test(tie)) for (const f of this.facetsOf(thing)) if (PLACE.test(f.tie) && f.value !== value && !this.facetsOf(thing).some(g => g.tie === 'is a' && this.words[g.value] === 'country')) this.unlearn(thing, f.i);     // a thing is only ever in one place
   for (let q = 0; q < 3; q++) for (let d = 0; d < 2; d++) { this.own.add(thing * 3 + q, i * 2 + d, e, 1); this.whose.add(i * 2 + d, thing * 3 + q, e, 1); }
 };
 P.unlearn = function (thing, i) { for (let q = 0; q < 3; q++) for (let d = 0; d < 2; d++) { let k = this.own.at(thing * 3 + q, i * 2 + d); if (k >= 0) this.own.drop(thing * 3 + q, k); k = this.whose.at(i * 2 + d, thing * 3 + q); if (k >= 0) this.whose.drop(i * 2 + d, k); } };
-P.noteFacts = function (ids) { const p = this.takeApart(ids); if (p) for (const [t, v] of p.more || [[p.tie, p.value]]) this.learnFacet(p.thing, t, v); return p; };
-P.takeStock = function () { const seen = new Set(); let n = 0; for (let c = 0; c < this.H; c++) { if (!(this.tag[c] > 0) || seen.has(c)) continue; const m = this.engram(c); m.index.forEach(i => seen.add(i)); if (this.noteFacts(m.ids)) n++; } return n; };     // go over everything it remembers
+P.noteFacts = function (ids, e = 0.5) { const p = this.takeApart(ids); if (p) for (const [t, v] of p.more || [[p.tie, p.value]]) this.learnFacet(p.thing, t, v, e); return p; };
+P.takeStock = function () { const seen = new Set(); let n = 0; for (let c = 0; c < this.H; c++) { if (!(this.tag[c] > 0) || seen.has(c)) continue; const m = this.engram(c); m.index.forEach(i => seen.add(i)); if (this.noteFacts(m.ids, 1)) n++; } return n; };     // go over everything it remembers
+/* a property heard once still leans on the hippocampus. Replays during sleep make it stand on its own */
 P.facetsOf = function (x, inherit = false) {
   const out = [], T = this.own, c = x * 3; if (!this.facets || this.R.prp.loss >= 1) return out;
-  for (let k = 0; k < T.n[c]; k++) { const j = T.to[c][k]; if (j % 2 || !this.alive(this.R.prp, j)) continue; const f = this.facets[j / 2]; out.push({ i: j / 2, tie: f[0], value: f[1], w: T.w[c][k], owners: this.whose.n[j] / 3, from: x }); } this.traffic += T.n[c];
+  for (let k = 0; k < T.n[c]; k++) { const j = T.to[c][k]; if (j % 2 || !this.alive(this.R.prp, j)) continue; if (T.w[c][k] < 0.6 && !this.alive(this.R.hip, j)) continue; const f = this.facets[j / 2]; out.push({ i: j / 2, tie: f[0], value: f[1], w: T.w[c][k], owners: this.whose.n[j] / 3, from: x }); } this.traffic += T.n[c];
   if (inherit) { const kinds = out.filter(f => f.tie === 'is a').map(f => f.value); for (const y of kinds) if (y !== x) for (const f of this.facetsOf(y)) if (!out.some(g => g.i === f.i || (g.value === f.value && /^can( not)?$/.test(g.tie) && /^can( not)?$/.test(f.tie)))) out.push({ ...f, w: f.w * 0.6, via: y }); }
   return out;
 };
@@ -53,8 +55,10 @@ P.affinity = function (a, b) { let s = 0; for (const f of this.shared(a, b)) s +
 P.oddOne = function (l) { const s = l.map(x => l.reduce((t, y) => t + (y === x ? 0 : this.affinity(x, y)), 0)); const i = s.indexOf(Math.min(...s)); return { odd: l[i], rest: l.filter((_, j) => j !== i), clear: Math.min(...s.filter((_, j) => j !== i)) - s[i] }; };
 
 /* ---------- putting a property into words ---------- */
-P.wordsFor = function (f) {                        // the way it was said when it was heard
+P.wordsFor = function (f, asked) {                        // the way it was said when it was heard
   const T = this.cue, x = f.from; for (let k = T.n[x * 3] - 1; k >= 0; k--) { const m = this.engram(T.to[x * 3][k]), p = this.takeApart(m.ids); if (p && p.thing === x && !p.more && p.tie === f.tie && p.value === f.value) return { pre: m.ids.slice(0, m.ids.indexOf(x)).map(w => this.words[w]), post: p.phrase }; }
+  if (!asked && this.facetOf) { const i = this.facetOf.get(f.tie + '|' + f.value), O = this.whose; if (i !== undefined) for (let k = 0; k < Math.min(24, O.n[i * 2]); k++) { const y = O.to[i * 2][k]; if (y % 3 || y / 3 === x) continue; const r = this.wordsFor({ ...f, from: y / 3 }, true); if (r) return { pre: [], post: r.post }; } }      // or the way it was said of something else
+  if (asked) return null;
   return { pre: [], post: [...(this.words[f.from] === 'i' ? f.tie.replace(/^is\b/, 'am') : f.tie).split(' ').filter(w => w !== '_').map((w, i, l) => w === 'a' && i === l.length - 1 && /^[aeiou]/.test(this.words[f.value]) ? 'an' : w), this.words[f.value]] };
 };
 P.plural_ = function (v) { if (v === 'is' || v === 'am') return 'are'; if (v === 'has') return 'have'; const w = this.id.get(v); if (/s$/.test(v)) for (const c of [v.slice(0, -1), v.slice(0, -2), v.slice(0, -3) + 'y']) if (this.id.has(c) && this.akin(w, this.id.get(c))) return c; return v; };
@@ -74,7 +78,7 @@ P.frame = function (ids, x) { return ids.map(w => w === x ? '_' : this.words[w])
 P.subjectOf = function (ids) { const l = this.operands(ids); if (l.length) return l.sort((a, b) => this.fan(a) - this.fan(b))[0]; const i = this.id.get('i'); return ids.includes(i) && this.facetsOf(i).length ? i : -1; };
 /* a question and its answer were heard together: remember which property answers this sort of question */
 P.learnWant = function (q, s) {
-  const p = this.takeApart(s); if (!p) return; const ps = p.more ? p.more : [[p.tie, p.value]]; this.wants = this.wants || new Map();
+  const p = this.takeApart(s); if (!p) return; const ps = p.more ? p.more.filter(e => e[1] === p.value) : [[p.tie, p.value]]; /* the answer is what the sentence ends on */ this.wants = this.wants || new Map();
   for (const x of [p.thing, p.value]) { if (!q.includes(x)) continue; for (const [t, v] of ps) { if (x !== p.thing && x !== v) continue; if (x === p.thing && q.includes(v)) continue; const f = this.frame(q, x), k = x === p.thing ? t : '^' + t, m = this.wants.get(f) || {}; for (const j in m) m[j] *= 0.95; m[k] = +((m[k] || 0) + 1).toFixed(2); this.wants.set(f, m); if (x === p.thing) { const g = 'v:' + f, c = this.wants.get(g) || {}; c[v] = (c[v] || 0) + 1; this.wants.set(g, c); } } return; }
 };
 P.wanted = function (ids, x) { const m = this.wants && this.wants.get(this.frame(ids, x)); if (!m) return null; const l = Object.entries(m).sort((a, b) => b[1] - a[1]); const all = l.reduce((s, e) => s + e[1], 0); return all < 1.5 ? null : l.filter(e => e[1] > all * 0.12); };

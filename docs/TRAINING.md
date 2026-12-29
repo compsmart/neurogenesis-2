@@ -1,6 +1,6 @@
 # Raising a brain
 
-There are two parts: ten days of childhood, then life in a bigger world.
+There are three parts: ten days of childhood, 40 days in a bigger world, then a grown-up life with properties, conversation, a room and evenings alone.
 
 ## Childhood
 
@@ -8,8 +8,9 @@ There are two parts: ten days of childhood, then life in a bigger world.
 
 ```bash
 npm run raise -- --seed 19 --out child.bin     # the shipped brain as it was on day 10
-npm run life -- --brain child.bin --seed 101 --out grown.bin     # and its next 40 days
-npm run chat -- grown.bin
+npm run life -- --brain child.bin --seed 101 --out grown.bin --state grown.json     # its next 40 days
+npm run life -- --deep --brain grown.bin --state-in grown.json --days 25 --out older.bin --state older.json
+npm run chat -- older.bin
 ```
 
 The result depends only on the seed, the number of days and the code.
@@ -97,6 +98,26 @@ Its questions start out odd and mostly get better, though the odd ones never sto
 
 `npm run life -- --without growth` (or `surprise`, or `curiosity`) switches one part off, which is how the comparisons in [Results](RESULTS.md) were made.
 
+## Growing up properly
+
+`Life.live(brain, { deep: true })` switches on everything new in v5 (`maturity()`), and the days carry on. On the first morning it does three things:
+
+- **Takes stock.** It goes back over every memory and files the properties in it.
+- **Learns its room.** 900 short lessons: someone points at a thing and names it, and it tries out steps and deeds until they earn praise. Eight pairings of color and thing, and eight of deed and thing, are never shown. They are kept for the exam (`APART`).
+- **Hears a few words** it will need for talking, such as "because" and "both".
+
+After that a day looks like this. New steps are in bold.
+
+1. It is told 45 things.
+2. It asks up to 20 questions.
+3. **Errands.** Ten things or people are placed somewhere and half are moved again. Only the latest place is right.
+4. **Manners.** Remarks such as "why?", "say that again" or "how are they alike?", mixed in with ordinary sentences. It learns which kind of reply each wants.
+5. School. **About half as many questions again** are about links: chains it can follow, chains that prove nothing, words it has never met, and yes or no both ways round. Every answer adjusts the trust in the links it used.
+6. **An evening alone.** 60 idle moments. What it works out, it keeps.
+7. It sleeps.
+
+The trap questions matter. "Oslu has a cat. What does Oslu eat?" has no answer, and practising that is how it learns that having something is not being it.
+
 ## What we learned along the way
 
 - **More school is not better.** Brains given 14 days instead of 10 became overconfident and stopped admitting what they did not know.
@@ -104,3 +125,6 @@ Its questions start out odd and mostly get better, though the odd ones never sto
 - **One misjudged word can spoil everything.** With thousands of memories, "does" looked like a rare and telling word, and answers fell apart until words heard constantly but hardly ever stored were treated as grammar.
 - **Weak evidence breeds superstition.** With a lower bar for keeping habits, brains picked up tricks such as "drop the last word" from a few lucky wins.
 - **Balance yes and no.** An early v2 only ever practised questions whose answer was yes, and learned to agree with everything.
+- **Letting it learn when to follow a link did not work.** The choice was too unstable. Following a felt link is now automatic, and what is learned is which links to trust.
+- **It must be picky about its own conclusions.** Early on it filled its memory with false insights. It now stores one only if every link in the chain has proved itself.
+- **Storing properties too well broke amnesia.** When property cells learned at full strength at once, silencing the hippocampus no longer mattered. New properties now start weak and need sleep.

@@ -72,7 +72,9 @@ P.converse = function* (raw, o = {}) {
   const M = this.wake(), t0 = Brain.flip(Brain.tokens(raw)); let ask = Brain.asks(raw, Brain.tokens(raw)); if (!t0.length) return { text: '', kind: 'silence', newWords: [] };
   M.quiet = 0; this.mute.fill(0);
   const known = t0.map(s => this.id.get(s)).filter(x => x > 2), d = this.bids(known), top = d.indexOf(Math.max(...d)); let r;
-  if (d[top] > 0.5 && this.R.str.loss < 1) {
+  const said = !ask && this.takeApart ? this.takeApart(known) : null, plain = said && said.tie && (this.ties_ || (this.ties_ = new Set((this.facets || []).map(f => f[0])))).has(said.tie);       // being told how things are is not a remark about the talk
+  const bodily = !ask && this.body && this.body.things ? Math.max(...this.urges(known)) : 0;
+  if (d[top] > 0.5 && !plain && bodily < d[top] && this.R.str.loss < 1) {
     const ids = yield* this.hear(t0, { question: ask, eta: 0.02 }), say = yield* this.reply_(BIDS[top], t0, o);
     for (let i = 0; i < 12; i++) this.fire(this.R.str, (SOCIAL + top) * 24 + i); yield* this.run(2);
     if (say) { yield* this.utter(say, o); r = { ask, heard: t0.join(' '), text: say.join(' ').replace(/ ,/g, ','), kind: BIDS[top], newWords: [], meta: top < 4, from: 0 }; if (BIDS[top] === 'more') { r.meta = false; r.memory = r.text; } this.phase = 'rest'; }
@@ -87,7 +89,7 @@ P.converse = function* (raw, o = {}) {
   }
   if (!r) { r = yield* this.turn(t.join(' ') + (ask ? '?' : ''), { ...o, raw: true }); if (full) r.filled = full.how;
     // nothing it remembers settles the question: does it follow from what things like this are like?
-    if (ask && !r.sure && this.suppose) { const ids = t.map(s => this.id.get(s)).filter(x => x > 2), yn = /^(is|are)$/.test(t[0]) && /^an?$/.test(t[t.length - 2]), g = this.suppose(yn ? [this.id.get('what'), this.id.get('is'), this.id.get('a'), ids.filter(x => this.facetsOf(x).length)[0] || 0] : ids); if (g && g.sure > (yn ? 0.4 : 0.3)) { const claim = yn ? this.id.get(t[t.length - 1]) : 0, fits = claim === g.value || this.facetsOf(g.value).some(f => f.tie === 'is a' && f.value === claim), s = [...(yn ? [fits ? 'yes' : 'no'] : []), 'i', 'think', ...this.sayOne({ ...g.f, from: g.x }, true).map((w, i, l) => w)]; const say = s.includes(this.words[g.x]) ? s : null; if (say) { const post = this.wordsFor({ ...g.f }); void post; r = { ...r, text: say.join(' '), kind: 'guess', like: this.words[g.like], sure: false, from: 2 }; } } }
+    if (ask && !r.sure && this.suppose) { const ids = t.map(s => this.id.get(s)).filter(x => x > 2), yn = /^(is|are)$/.test(t[0]) && /^an?$/.test(t[t.length - 2]), g = this.suppose(yn ? [this.id.get('what'), this.id.get('is'), this.id.get('a'), ids.filter(x => this.facetsOf(x).length)[0] || 0] : ids); if (g && g.sure > (yn ? 0.4 : 0.3)) { const claim = yn ? this.id.get(t[t.length - 1]) : 0, fits = claim === g.value || this.facetsOf(g.value).some(f => f.tie === 'is a' && f.value === claim), s = [...(yn ? [fits ? 'yes' : 'no'] : []), 'i', 'think', this.words[g.x], ...this.wordsFor({ ...g.f, from: g.like }).post]; const say = s.includes(this.words[g.x]) ? s : null; if (say) { r = { ...r, text: say.join(' '), kind: 'guess', like: this.words[g.like], sure: false, from: 2 }; } } }
     // it knows the thing, and knows this is not something it knows about it
     if (ask && !r.sure && lacks && r.kind !== 'guess' && r.kind !== 'dunno' && !(r.memory && this.takeApart(r.memory.split(' ').map(s => this.id.get(s)).filter(x => x > 2)) && lacks.want.some(e => e[0] === this.takeApart(r.memory.split(' ').map(s => this.id.get(s)).filter(x => x > 2)).tie))) { const d = yield* this.named('i do not know'); r = { ...r, text: 'i do not know', kind: 'dunno', memory: null }; void d; }
   }
@@ -106,7 +108,7 @@ P.muse = function* (o = {}) {
   if (this.sleepy > 0.8 && !o.awake) return { kind: 'sleepy' };
   if (this.play && this.body && this.body.things && !o.still && this.rng.next() < 0.22) { const p = yield* this.play({ onMove: o.onMove, pace: o.pace }); this.phase = 'musing'; if (p) return p; }
   // something still active, or something from a recent memory
-  let x = -1; const g = M.glow.filter(g => this.rng.next() < g.on * 0.8)[0]; if (g) x = this.id.get(g.head) ?? -1;
+  let x = -1; const past = M.past || (M.past = []), g = M.glow.filter(g => this.rng.next() < g.on * 0.8 && past.filter(p => p === g.head).length < 2)[0]; if (g) { x = this.id.get(g.head) ?? -1; past.push(g.head); if (past.length > 9) past.shift(); }      // even a good topic gets old
   if (!(x > 2)) { let v = 0; for (let j = 0; j < 40; j++) { const c = this.rng.next() * this.H | 0; if (this.tag[c] <= 0) continue; const s = this.tag[c] * (0.3 + this.rng.next()) * Math.exp((this.used[c] - this.clock) / 9000); if (s > v) { v = s; const m = this.engram(c), l = m.ids.filter(w => !this.common(w)); if (l.length) x = l[0]; } } }
   if (!(x > 2)) return { kind: 'blank' };
   this.burst('con', this.group('con', x)); yield* this.run(3);
@@ -123,19 +125,34 @@ P.muse = function* (o = {}) {
     } else if (sure) plain = plain || { kind: 'memory', q: W(a.q), text: W(p.mem.words) };
     else if (!open && a.sim > 0.35 && this.hunch(a.frame, x) > 0.4 && /^(what|where|who|when)$/.test(this.words[a.q[0]]) && !(this.lookUp && (this.lookUp(a.q) || {}).f)) open = { q: a.q, about: x, like: a.like, frame: a.frame, sim: a.sim };
   }
-  if (open && !M.asks) { M.asks = open; return { kind: 'wonder', q: W(open.q), a: open }; } if (plain) return plain;
-  const seen = this.memoriesOf(x); return seen.length ? { kind: 'memory', text: seen[this.rng.next() * seen.length | 0] } : { kind: 'blank' };
+  if (open && !M.asks) { M.asks = open; return { kind: 'wonder', q: W(open.q), a: open }; } if (plain && !past.includes(plain.text)) { past.push(plain.text); if (past.length > 9) past.shift(); return plain; }
+  const seen = this.memoriesOf(x).filter(t => !past.includes(t)); return seen.length ? { kind: 'memory', text: seen[this.rng.next() * seen.length | 0] } : { kind: 'blank' };
 };
 /* put the conclusion in its own words: what was found out about the last link in the chain holds for the thing it started from */
 P.conclude = function* (x, p) {
   const key = p.chain.filter(c => c.key >= 0).pop(); if (!key || !p.mem.words.includes(key.key)) return null;
+  // "green is a color" says what the frog's color is; it does not make the frog a color. What was asked has to be the tie, not what it is tied to
+  const end = this.takeApart && this.takeApart(p.mem.words), asked = key.link && key.link.asked; if (end && asked > 2 && (end.value === asked || this.akin(end.value, asked))) return null;
+  if (end && end.tie === 'is a' && this.toldKind(x)) return null;                 // what it was told a thing is outranks what it might conclude
   const w0 = this.words[p.mem.words[0]]; if (w0 === 'people' && p.mem.words[2] === key.key) { const v = p.mem.words[3], sv = this.id.get(this.words[v] + 's'); if (!(sv > 2)) return null; const s = [x, sv, ...p.mem.words.slice(4)]; yield* this.encode(s, { tag: 1.2, from: 2 }); return s; }
   if (p.mem.words.indexOf(key.key) > 1) return null;
   const s = []; p.mem.words.forEach((w, i) => { if (/^(a|an|the)$/.test(this.words[w]) && p.mem.words[i + 1] === key.key) return; s.push(w === key.key ? x : w); }); if (s.length < 3 || new Set(s).size < s.length) return null;
   this.mute.fill(0); const m = yield* this.recall(s); if (m && m.words.join() === s.join()) return null;
   yield* this.encode(s, { tag: 1.2, from: 2 }); return s;
 };
-P.nightfall = function* (o = {}) { const n = yield* this.sleep(o.replays || 160, { fresh: true, ...o }); const M = this.wake(); M.glow.forEach(g => g.on *= 0.3); this.asked.forEach(k => { if (k[0] === '?' && this.rng.next() < 0.5) this.asked.delete(k); }); return n; };
+P.toldKind = function (x) { return this.memoryCells(x).some(m => this.origin[m.index[0]] !== 2 && (p => p && p.thing === x && p.tie === 'is a')(this.takeApart(m.ids))); };
+P.memoryCells = function (x) { const T = this.cue, out = new Set(); for (let k = 0; k < T.n[x * 3]; k++) { const c = T.to[x * 3][k]; if (this.tag[c] > 0) out.add(this.engram(c)); } return [...out]; };
+/* go back over its own conclusions and let go of any that say a thing is something other than what it was told */
+P.secondThoughts = function () {
+  const gone = [], seen = new Set();
+  for (let c = 0; c < this.H; c++) {
+    if (!(this.tag[c] > 0) || this.origin[c] !== 2 || seen.has(c)) continue; const m = this.engram(c); m.index.forEach(i => seen.add(i)); const p = this.takeApart(m.ids); if (!p || p.tie !== 'is a' || !this.toldKind(p.thing)) continue;
+    gone.push(m.ids.map(w => this.words[w]).join(' ')); for (const i of m.index) { this.tag[i] = 0; this.read_.delete(i); for (const T of this.T) { if (T.pre === this.R.hip) T.clearPre(i); if (T.post === this.R.hip) T.clearPost(i); } } this.memories--;
+    const f = this.facetOf.get(p.tie + '|' + p.value); if (f !== undefined) this.unlearn(p.thing, f);
+  }
+  return gone;
+};
+P.nightfall = function* (o = {}) { const n = yield* this.sleep(o.replays || 160, { fresh: true, ...o }); const M = this.wake(); this.secondThoughts(); M.glow.forEach(g => g.on *= 0.3); this.asked.forEach(k => { if (k[0] === '?' && this.rng.next() < 0.5) this.asked.delete(k); }); return n; };
 Brain.BIDS = BIDS;
 if (typeof module !== 'undefined' && module.exports) module.exports = Brain;
 })(typeof self !== 'undefined' ? self : globalThis);

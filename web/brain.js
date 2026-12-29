@@ -656,7 +656,7 @@ class Brain {
   /* ---------- does this memory answer the question? ---------- */
   fan(w) { let n = this.cue.n[w * 3]; for (let j = 0; j < this.kin.n[w * 3]; j++) n = Math.max(n, this.cue.n[this.kin.to[w * 3][j]]); return n; }   // memories a word takes part in, counting live and lives as one
   weightOf(w) {                                  // how telling a word is: few memories = telling; heard all the time but in no memory = grammar
-    if (w < 0) return 1;
+    if (w < 0) return 1; if (this.deep && GLUE.test(this.words[w])) return 0.1;
     const n = this.fan(w); if (this.grown && this.heard[w] > 40 && n / 4 < this.heard[w] * 0.01 && !(this.deep && this.solid && this.solid(w))) return 0.1;     // heard constantly, yet in hardly any memory: it only glues sentences together
     return n ? Math.pow(1 + n / 4 / this.crowd(), -0.35) : this.heard[w] > 40 ? 0.1 : 1;
   }
@@ -942,7 +942,7 @@ class Brain {
         this.burst('con', this.group('con', w)); this.learnNext(w, eta); yield* this.advance(w);
         if (this.grown && !index.some(b => this.act.seq.some(c => c >= 5000 && this.pcue.at(c, b) >= 0))) { if (this.act.seq.some(c => c >= 5000)) this.pin(index, fan); }     // newborn cells also learn which memories they belong to
       }
-      this.learnNext(END, eta); this.bond(words, 0.05);
+      this.learnNext(END, eta); this.bond(words, 0.05); if (this.deep && this.noteFacts) this.noteFacts(words, 0.25);
       for (const c of this.indexFull) this.tag[c] = Math.max(0.12, this.tag[c] * 0.72);
       this.sleepy = Math.max(0, this.sleepy - 1.4 / replays);
       if (o.gap) yield* this.run(o.gap);
@@ -1110,10 +1110,11 @@ class Brain {
   /* ---------- save / load (weights packed to one byte each) ---------- */
   save() {
     const parts = [], u32 = a => parts.push(new Uint8Array(Uint32Array.from(a).buffer)), f32 = a => parts.push(new Uint8Array(Float32Array.from(a).buffer));
-    const head = JSON.stringify({ v: 5, mind: this.mind || null, grown: this.grown, deep: this.deep, facets: this.facets || null, body: this.body || null, ties: [...this.ties], wants: this.wants ? [...this.wants] : null, asked: [...this.asked], frames: [...this.frames], W: this.W, H: this.H, sprouted: this.sprouted, room: this.room, born: { seq: [...this.born.seq].map(([k, at]) => [Math.floor(k / 65536), k % 65536, at]), cer: [...this.born.cer].map(([k, at]) => [Math.floor(k / 4294967296), Math.floor(k / 65536) % 65536, k % 65536, at]) }, moves: this.moves, words: this.words, mood: this.mood, sleepy: this.sleepy, clock: this.clock, memories: this.memories, t: this.t, rng: this.rng.s });
+    const head = JSON.stringify({ v: 5, mirrored: true, mind: this.mind || null, grown: this.grown, deep: this.deep, facets: this.facets || null, body: this.body || null, ties: [...this.ties], wants: this.wants ? [...this.wants] : null, asked: [...this.asked], frames: [...this.frames], W: this.W, H: this.H, sprouted: this.sprouted, room: this.room, born: { seq: [...this.born.seq].map(([k, at]) => [Math.floor(k / 65536), k % 65536, at]), cer: [...this.born.cer].map(([k, at]) => [Math.floor(k / 4294967296), Math.floor(k / 65536) % 65536, k % 65536, at]) }, moves: this.moves, words: this.words, mood: this.mood, sleepy: this.sleepy, clock: this.clock, memories: this.memories, t: this.t, rng: this.rng.s });
     const hb = new TextEncoder().encode(head), pad = (4 - hb.length % 4) % 4; u32([hb.length + pad]); parts.push(hb, new Uint8Array(pad).fill(32));
     f32(this.heard); f32(this.first); f32(this.second); f32(this.known); f32(this.age.seq); f32(this.age.cer); f32(this.age.con); f32(this.age.ang); f32(this.itch); if (this.deep) { const o = new Uint8Array(this.H + (4 - this.H % 4) % 4); o.set(this.origin); parts.push(o); } f32(this.tag); u32(this.used);
     for (const T of this.T) {
+      if (/^(alike|whose|hcon)$/.test(T.name)) continue;          // these mirror mean, own and hbro, and are rebuilt on loading
       let max = 1e-6; for (let i = 0; i < T.n.length; i++) for (let k = 0; k < T.n[i]; k++) max = Math.max(max, T.w[i][k]);
       const wide = T.post.n > 65535 || T.n.some(x => x > 65535), Int = wide ? Uint32Array : Uint16Array;
       f32([max]); u32([T.size, wide ? 1 : 0]); const n = Int.from(T.n), to = new Int(T.size), w = new Uint8Array(T.size); let p = 0;
@@ -1131,12 +1132,21 @@ class Brain {
     b.words = h.words; b.moves = h.moves || []; b.id = new Map(h.words.map((w, i) => [w, i])); b.mood = h.mood; b.sleepy = h.sleepy; b.clock = h.clock; b.memories = h.memories; b.t = h.t; b.rng.s = h.rng;
     b.heard.set(f32(W)); b.first.set(f32(W)); b.second.set(f32(W)); b.known.set(f32(W)); b.age.seq.set(f32(b.R.seq.n)); b.age.cer.set(f32(b.R.cer.n)); b.age.con.set(f32(W * 3)); if (h.v > 3) { b.age.ang.set(f32(ANG)); b.itch.set(f32(W)); } if (h.deep) { b.origin.set(new Uint8Array(buf, o, H)); o += H + (4 - H % 4) % 4; } b.tag.set(f32(H)); b.used.set(u32(H)); b.free = b.used.reduce((n, x) => n + (x === 0), 0);
     for (const T of b.T) {
+      if (h.mirrored && /^(alike|whose|hcon)$/.test(T.name)) continue;
       if (((T.name === 'gist' || T.name === 'query') && h.v < 4) || (/^(bid|own|whose|see|will|reach)$/.test(T.name) && h.v < 5)) continue;
       const max = f32(1)[0], size = u32(1)[0], Int = h.v > 3 && u32(1)[0] ? Uint32Array : Uint16Array, B = Int.BYTES_PER_ELEMENT, np = T.n.length, al = x => x + (4 - x % 4) % 4;
       const n = new Int(buf, o, np); o += al(np * B); const to = new Int(buf, o, size); o += al(size * B); const w = new Uint8Array(buf, o, size); o += al(size);
       let p = 0; for (let i = 0; i < np; i++) if (n[i]) { const m = n[i], a = new Uint32Array(m + 4), v = new Float32Array(m + 4); for (let k = 0; k < m; k++, p++) { a[k] = to[p]; v[k] = (w[p] / 255) ** 2 * max; } T.to[i] = a; T.w[i] = v; T.n[i] = m; T.size += m; if (T.map) for (let k = 0; k < m; k++) T.map[i * T.post.n + a[k]] = k; }
     }
+    if (h.mirrored) { const flip = (A, B, w) => { for (let i = 0; i < A.n.length; i++) for (let k = 0; k < A.n[i]; k++) B.grow(A.to[i][k], i, A.w[i][k]); }; flip(b.mean, b.alike); flip(b.own, b.whose); for (let c = 0; c < b.hbro.n.length; c++) for (let k = 0; k < b.hbro.n[c]; k++) { const j = b.hbro.to[c][k]; if (j < 3 || j > 5) b.hcon.grow(c, j, 1.05); } }
     return b;
+  }
+  /* synaptic pruning: connections that no longer do anything are let go */
+  trim() {
+    const n0 = this.synapses(), P = this.pcue; for (let i = 0; i < P.n.length; i++) while (P.n[i] > 33) P.drop(i, 0);           // a word pair found in many memories fell silent long ago
+    for (let w = 3; w < this.words.length; w++) if (this.common(w) || GLUE.test(this.words[w]) || this.first[w] > 40) for (let q = 0; q < 3; q++) this.query.clearPre(w * 3 + q);
+    for (const [T, lo] of [[this.bid, 0.012], [this.tri, 0.008], [this.quad, 0.008], [this.gist, 0.008], [this.bi, 0.006], [this.assoc, 0.006]]) for (let i = 0; i < T.n.length; i++) for (let k = T.n[i] - 1; k >= 0; k--) if (T.w[i][k] < lo) T.drop(i, k);
+    return n0 - this.synapses();
   }
 }
 Brain.finish = g => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };

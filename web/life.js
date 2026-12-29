@@ -84,7 +84,7 @@ const NOUNS = [...new Set(World.facts.filter(f => /^(animal|food|thing|job)$/.te
 function comparing(b) { const x = () => { const w = NOUNS[b.rng.next() * NOUNS.length | 0]; return (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w; }, m = (k, ...l) => l.map(s => [s.replace(/X/g, x), k]);
   return [...m('alike', 'how is X like X', 'what do X and X have in common', 'how are X and X alike', 'what is the same about X and X'), ...m('differ', 'what is the difference between X and X', 'how is X different from X', 'how are X and X different', 'what makes X different from X'), ...m('odd', 'which one is different X X or X', 'which one is the odd one out X X or X', 'which one does not belong X X or X', 'which of these does not fit X X X'), ...m('about', 'tell you about X', 'what do i know about X', 'describe X', 'tell you all about X'), ...m('see', 'what do i see', 'what can i see', 'describe the room', 'what is in the room', 'what is in front of me', 'look around'), ...m('did', 'what did i do', 'what did i just do', 'what have i done')]; }
 /* going over old lessons once more, to see which sort of property answers which sort of question */
-function relearn(b, told) { const I = s => tok(s).map(w => b.id.get(w)), ok = l => !l.includes(undefined); for (const f of told) { const q = I(f.q), s = I(f.s); if (ok(q) && ok(s)) b.learnWant(q, s); } for (const [q, ...a] of [...C.quiz, ...C.selfQ]) { if (/^(yes|no)$/.test(a[0])) continue; const s = School.source(q, a), x = s && I(s), y = I(q); if (x && ok(x) && ok(y)) b.learnWant(y, x); } }
+function relearn(b, told) { b.wants = null; const I = s => tok(s).map(w => b.id.get(w)), ok = l => !l.includes(undefined); for (const f of told) { const q = I(f.q), s = I(f.s); if (ok(q) && ok(s)) b.learnWant(q, s); } for (const [q, ...a] of [...C.quiz, ...C.selfQ]) { if (/^(yes|no)$/.test(a[0])) continue; const s = School.source(q, a), x = s && I(s), y = I(q); if (x && ok(x) && ok(y)) b.learnWant(y, x); } }
 function* manners(b, rounds, others) {
   const l = [...Object.entries(REMARKS).flatMap(([k, v]) => v.map(s => [s, k])), ...comparing(b)];
   for (const [s] of l) for (const w of tok(s)) if (!b.id.has(w)) yield* b.hear([w], { strict: true });
@@ -96,6 +96,7 @@ function* live(b, o = {}) {
   let at = o.at || 0; const told = o.told || [], has = new Set(told.map(f => f.s));
   if (!b.grown) { b.adolescence(); say({ kind: 'grown' }); for (const [q] of mix(C.quiz, b.rng).slice(0, 160)) yield* ask(b, q, { note: true }); yield* b.sleep(1500); }
   if (o.deep && !b.deep) { b.maturity(); b.takeStock(); relearn(b, told); yield* b.roomLesson(900, { never: APART.never, apart: APART.orders }); for (const w of 'because and think both they others nothing thing but told me worked out learned at school talking about asked said can see now you we i it'.split(' ')) if (!b.id.has(w)) yield* b.hear([w], { strict: true }); say({ kind: 'mature' }); }
+  else if (b.deep) relearn(b, told);
   for (let d = start; d < start + days; d++) {
     const today = [], info = { kind: 'day', d: d + 1, own: [] }; b.shock = b.shocks = 0; let fresh = 0;
     const take = n => { const l = []; while (l.length < n && at < list.length) l.push(list[at++]); return l; };
@@ -128,6 +129,7 @@ function* live(b, o = {}) {
     if (b.deep && b.muse) { info.insights = []; for (let i = 0; i < (P.alone ?? 60); i++) { const t = yield* b.muse({ awake: true }); if (t.kind === 'insight') info.insights.push(t.text); if (t.kind === 'insight' || t.learned) say({ kind: 'thought', d, t });
       if (t.kind === 'wonder') { const q = t.q, f = TEACHER.ask(q); b.satisfied(t.a, !!f); b.mind.asks = null; if (f) { yield* learn(b, f, hints.has(q) ? f.q : q); if (f.group !== 'childhood' && !has.has(f.s)) { has.add(f.s); told.push(f); } } } } }
     // 4 night
+    if (b.deep && b.secondThoughts) b.secondThoughts();
     yield* b.sleep(P.replays); yield* insight(b, mix([...puzzles.values()], b.rng).slice(0, 40), 12, (m, q) => { m.day = d; m.when = q; say({ kind: 'move', d, m, q }); });
     for (const m of b.prune(0)) say({ kind: 'forgot', d, m });
     Object.assign(info, { told: told.length, words: b.words.length - 3, cells: b.N, synapses: b.synapses(), sprouted: { ...b.sprouted } }); say(info);
@@ -136,6 +138,6 @@ function* live(b, o = {}) {
   b.lastQ = null; b.trial = null; b.hold = []; b.sleepy = 0; b.mood = 0.25;
   return { told, at };
 }
-const L = { APART, deeper, manners, REMARKS, errands, live, wonder, assigned, learn, listen, follows, teacher };
+const L = { relearn, APART, deeper, manners, REMARKS, errands, live, wonder, assigned, learn, listen, follows, teacher };
 if (typeof module !== 'undefined' && module.exports) module.exports = L; else root.Life = L;
 })(typeof self !== 'undefined' ? self : globalThis);

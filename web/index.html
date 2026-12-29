@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lofi brain</title>
-<meta name="claude:search" content="An interactive simulated brain drawn as pixel art, where every dot is a handful of spiking nerve cells. Chat with it, teach it facts, praise or scold it, put it to sleep, see the thinking moves it invented for itself, damage regions, let it ask you questions, let it live another day, look up what a word is wired to, or raise a new one from nothing and watch its test score climb. Also known as: spiking neural network toy, brain simulator, tiny language model made of neurons.">
+<meta name="claude:search" content="An interactive simulated brain drawn as pixel art, where every dot is a handful of spiking nerve cells. Chat with it, teach it facts, praise or scold it, put it to sleep, see the thinking moves it invented for itself, damage regions, let it ask you questions, tell it what to do in its little room, watch what it thinks about when left alone, let it live another day, look up what a word is wired to, or raise a new one from nothing and watch its test score climb. Also known as: spiking neural network toy, brain simulator, tiny language model made of neurons.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 /* one lofi palette in both themes: dark aubergine tissue, coral, butter */
@@ -71,13 +71,14 @@ input[type=text],textarea{width:100%;min-height:48px;padding:10px 14px;border:2p
 </style>
 <section class="band dark"><div class="in">
   <h2>It keeps growing up</h2>
-  <p>Childhood was ten days. Then it moved into a bigger world of animals, countries, jobs and a town of six hundred people, and lived there for forty more. Each day it is told 45 new things, asks up to 20 questions of its own, goes to school and sleeps. When it runs short of room, it grows new cells.</p>
+  <p>Childhood was ten days. Then it moved into a bigger world of animals, countries, jobs and a town of six hundred people. Each day it is told 45 new things, asks up to 20 questions of its own, goes to school, spends the evening alone with its thoughts, and sleeps. When it runs short of room, it grows new cells.</p>
+  <p>It also has a life between your messages. Leave it alone and it mulls things over, plays with what is in its room, puts two facts together and keeps the result, asks you something, or dozes off.</p>
   <p id="age"></p>
   <div class="row"><button class="main" id="day">Live another day</button></div>
   <div id="dayres" aria-live="polite"></div>
   <div id="foundbox" hidden style="margin-top:20px"><h3 class="mini">Found out by itself since you opened this</h3><ul id="found"></ul></div>
   <div id="grow"></div>
-  <p style="margin-top:22px">The lines are averages of three lives each, all starting from the same ten-day-old. Without growth it keeps overwriting itself and even loses its childhood. One part did not earn its keep: letting it choose its own questions taught it slightly less than a teacher picking at random from a full answer sheet.</p>
+  <p style="margin-top:22px">The lines cover its first fifty days, averaged over three lives each. Without growth it keeps overwriting itself and even loses its childhood. One part did not earn its keep: letting it choose its own questions taught it slightly less than a teacher picking at random from a full answer sheet.</p>
   <details id="nums"><summary>The numbers behind the lines</summary><div></div></details>
 </div></section>
 
@@ -99,7 +100,7 @@ input[type=text],textarea{width:100%;min-height:48px;padding:10px 14px;border:2p
 </style>
 <section class="band dark"><div class="in">
   <h2>How things connect</h2>
-  <p>Marta is a nurse, so she works where nurses work. Marta has a cat, but that does not make her eat fish. Nobody gave it that rule. It tried following every kind of link, and learned from right and wrong answers which ones carry something over.</p>
+  <p>Marta is a judge, so she works where judges work. Marta has a cat, but that does not make her eat fish. Nobody gave it that rule. It tried following every kind of link, and learned from right and wrong answers which ones carry something over.</p>
   <div id="ties"></div>
 </div></section>
 
@@ -155,8 +156,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:
   <h2>It taught itself how to think</h2>
   <p>It is born with three mental muscles: pick a word, bring something to mind, change the question. They combine in 45 ways, and nobody tells it which are any use. One more arrives late, as self-control does: setting a memory aside to look for a better one. On these puzzles, all it ever hears is right or wrong. A combination that keeps rescuing different questions becomes a habit; one that stops working is forgotten.</p>
   <ul id="moves"></ul>
-  <h2 style="margin-top:44px">What growing up changed</h2>
-  <p>The same brain on day 10 and on day 50. Its code did not change in between. Some things got worse, so they are here too.</p>
+  <h2 style="margin-top:44px">What the inner life changed</h2>
+  <p>The first four come from exams that were sealed before the parts they test were built, averaged over three brains. Two kinds of puzzle defeated all three at first: they stumbled over “belongs to” and “made of”. The other rows are this brain on older tests.</p>
   <div id="up"></div>
 </div></section>
 
@@ -172,8 +173,10 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:
       <li>Two things were not programmed in: losing new facts without a hippocampus unless it slept first, and animals, colors, numbers and days sorting themselves into groups.</li>
       <li>Cells that keep being surprised by the same run of words get newborn neighbors that take it over. That is what lets cortex hold thousands of sentences.</li></ul></div>
     <div><h3>What is simplified</h3><ul>
-      <li>It knows a lot of small facts now, but it still can't weigh an argument, count past ten or read a paragraph.</li>
-      <li>Growing gives it more knowledge and better habits, not deeper ideas. It has one layer of concepts and cannot yet build ideas out of ideas.</li>
+      <li>It can hold a short, simple conversation. It still can't weigh an argument, count past ten or read a paragraph, and odd wording throws it.</li>
+      <li>Only 16 words mean something it can see or do. The rest get their meaning from other words.</li>
+      <li>Working out who “he” is, and phrases such as “because” and “you said”, follow built-in rules. When to use them is learned.</li>
+      <li>There is nothing here to suggest that it feels anything or is aware of anything.</li>
       <li>The order of steps (listen, remember, decide, speak) is scripted, the day's timetable too, and so is swapping “you” and “I”. How well a memory fits is a plain sum.</li>
       <li>The three mental muscles are built in, and so is the urge to go on while a question is still open. Which combinations to use, and when, it worked out itself.</li>
       <li>A word is three cells of its own plus a few hundred shared ones. Real words are spread over far more.</li>

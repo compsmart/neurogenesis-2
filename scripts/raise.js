@@ -4,7 +4,7 @@
    A .json file has the format the web page ships with (web/lobe.json). */
 const fs = require('fs'), zlib = require('zlib'), { engine, describe } = require('./load.js');
 const opt = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const { Brain, School, Curriculum: C } = engine('v4'), seed = +opt('seed', 19), days = +opt('days', 10), out = opt('out');
+const { Brain, School, Curriculum: C } = engine('v5'), seed = +opt('seed', 19), days = +opt('days', 10), out = opt('out');
 const b = new Brain(seed), curve = [], t0 = Date.now();
 console.log(`Raising seed ${seed} for ${days} days`);
 Brain.finish(School.raise(b, { days, on(e) {

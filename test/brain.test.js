@@ -1,12 +1,12 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { engine, trained, ROOT } = require('../scripts/load.js');
-const { Brain, School, Curriculum } = engine('v4'), go = Brain.finish, bytes = trained('v4');
-const say = (x, s) => go(x.turn(s)).text;
+const { Brain, School, Curriculum } = engine('v5'), go = Brain.finish, bytes = trained('v5');
+const say = (x, s) => go(x.converse(s)).text;
 
 test('recalls something it was raised on', () => assert.equal(say(Brain.load(bytes), 'what does the owl eat?'), 'the owl eats mice'));
 test('learns a fact from one sentence', () => { const x = Brain.load(bytes); say(x, 'the dragon eats rocks'); assert.match(say(x, 'what does the dragon eat?'), /rocks/); });
-test('follows a chain of facts', () => { const x = Brain.load(bytes); say(x, 'bella is a poodle'); assert.match(say(x, 'what does bella eat?'), /the dog eats bones$/); });
+test('follows a chain of facts', () => { const x = Brain.load(bytes); say(x, 'bella is a poodle'); assert.match(say(x, 'what does bella eat?'), /eats bones$/); });
 test('admits it does not know', () => assert.match(say(Brain.load(bytes), 'what is a gloop?'), /^i do not know/));
 test('swaps you and i', () => assert.deepEqual(Brain.flip(Brain.tokens('How are you?')), ['how', 'am', 'i']));
 test('a brain survives saving and loading', () => { const x = Brain.load(bytes); say(x, 'the ferry leaves at nine'); const y = Brain.load(x.save()); assert.match(say(y, 'when does the ferry leave?'), /nine/); assert.deepEqual(y.moves.filter(Boolean).length, x.moves.filter(Boolean).length); });
@@ -17,7 +17,8 @@ test('facts that go round in a circle do not hang it', () => { const x = Brain.l
 test('test questions are never used in training', () => { const seen = new Set([...School.split().study, ...Curriculum.hops, ...Curriculum.like, ...Curriculum.odd].map(x => x[0])); for (const [q] of [...School.split().hold, ...Curriculum.hopTest, ...Curriculum.likeTest, ...Curriculum.oddTest]) assert.ok(!seen.has(q), q); });
 test('facts taught to earlier versions can be carried over', () => {
   const oldFacts = require(path.join(ROOT, 'web/migrate.js'));
-  for (const v of ['v1', 'v2']) { const B = engine(v).Brain, x = B.load(trained(v)); B.finish(x.turn('the ferry leaves at nine')); assert.ok(oldFacts(x.save()).includes('the ferry leaves at nine'), v); }
+  for (const v of ['v1', 'v2', 'v3']) { const B = engine(v).Brain, x = B.load(trained(v)); B.finish(x.turn('the ferry leaves at nine')); assert.ok(oldFacts(x.save()).includes('the ferry leaves at nine'), v); }
+  const B = engine('v4').Brain, x = B.load(trained('v4')); B.finish(x.turn('the ferry leaves at nine')); assert.match(say(Brain.load(x.save()), 'when does the ferry leave?'), /nine/);      // a v4 brain simply keeps running
 });
 test('the page ships the files it loads', () => { const html = fs.readFileSync(path.join(ROOT, 'web/index.html'), 'utf8'); for (const [, f] of html.matchAll(/<script src="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, 'web', f)), f); });
 
@@ -31,3 +32,16 @@ test('it turns a one-word answer into a sentence', () => { const x = Brain.load(
 test('a surprising word surprises it more than a familiar one', () => { const x = Brain.load(bytes); x.ctx = [0, 0, 0]; go(x.advance(0)); for (const w of ['the', 'cat', 'eats']) go(x.advance(x.id.get(w))); assert.ok(x.surprise(x.id.get('fish')) < x.surprise(x.id.get('purple'))); });
 test('the world answers questions about itself, and nothing it is tested on was told', () => { for (const f of World.facts.slice(0, 50)) assert.equal(World.ask(f.q).s, f.s); const told = new Set(World.facts.map(f => f.q)); for (const f of World.inferred) assert.ok(!told.has(f.q)); });
 test('it can live a day', () => { const x = Brain.load(bytes), r = go(Life.live(x, { days: 1, start: 50, at: 0, seed: 3, told: [], lessons: 5, own: 2, trials: 20, replays: 20 })); assert.ok(r.told.length >= 5); });
+
+/* things, links, conversation and the room */
+const has = (x, w) => x.facetsOf(x.id.get(w)).map(f => `${f.tie} ${x.words[f.value]}`);
+test('a noun becomes a bundle of properties', () => { const x = Brain.load(bytes); for (const s of ['a mib is a fish', 'the mib is blue', 'the mib eats weeds']) say(x, s); const p = has(x, 'mib'); for (const f of ['is a fish', 'is blue', 'eats weeds']) assert.ok(p.includes(f), f + ' not in ' + p); });
+test('it says how two new things are alike and how they differ', () => { const x = Brain.load(bytes); for (const s of ['a dak is a fish', 'the dak is red', 'the dak eats weeds', 'a mib is a fish', 'the mib is blue', 'the mib eats weeds']) say(x, s); assert.match(say(x, 'what do a dak and a mib have in common?'), /fish|weeds/); assert.match(say(x, 'what is the difference between a dak and a mib?'), /red|blue/); });
+test('a property heard once needs the hippocampus until it has slept', () => { const x = Brain.load(bytes); say(x, 'the mib eats weeds'); x.R.hip.loss = 1; assert.ok(!has(x, 'mib').includes('eats weeds')); x.R.hip.loss = 0; go(x.sleep(300, { fresh: true })); x.R.hip.loss = 1; assert.ok(has(x, 'mib').includes('eats weeds')); });
+test('it trusts links that carry something over and not those that do not', () => { const x = Brain.load(bytes), t = (tie, w) => x.trust(x.tieKey(tie), x.id.get(w)); assert.ok(t('is a', 'eat') > 0.75); assert.ok(t('has a', 'eat') < 0.4); say(x, 'telbo is a judge'); say(x, 'telbo has a cat'); assert.match(say(x, 'where does telbo work?'), /court/); assert.doesNotMatch(say(x, 'what does telbo eat?'), /fish/); });
+test('it keeps the thread of a conversation', () => { const x = Brain.load(bytes); say(x, 'my dog is called biscuit'); say(x, 'biscuit likes cheese'); assert.match(say(x, 'what does he like?'), /cheese/); assert.match(say(x, 'why?'), /because/); });
+test('left alone it thinks, and keeps what it works out marked as its own', () => { const x = Brain.load(bytes), before = x.origin.reduce((n, o) => n + (o === 2), 0); let kinds = new Set(), insight = null; for (let k = 0; k < 200; k++) { const m = go(x.muse({ awake: true })); if (m) kinds.add(m.kind); if (m && m.kind === 'insight') insight = insight || m; } assert.ok(kinds.size >= 3, [...kinds].join()); assert.ok(insight && insight.steps.length > 1); assert.ok(x.origin.reduce((n, o) => n + (o === 2), 0) > before); });
+test('it does what it is told in the room, and what it does changes the room', () => { const x = Brain.load(bytes); x.birthRoom([['ball', 'red'], ['box', 'blue'], ['star', 'white']]); x.body.things.forEach((o, i) => { o.x = 3 + i * 3; o.y = 1; }); const at = () => JSON.stringify(x.body.things), was = at(); assert.match(say(x, 'push the red ball'), /ball/); assert.notEqual(at(), was); });
+test('the pairings held back from the room lessons are the ones in the sealed exam', () => { const { APART } = Life, { ORDERS } = require('../exams/sealed2.js'), k = l => l.map(p => p.join(' ')).sort(); assert.deepEqual(k(APART.never), k(ORDERS.map(([, c, s]) => [c, s]))); assert.deepEqual(k(APART.orders), k(ORDERS.map(([v, , s]) => [v.split(' ')[0], s]))); });
+test('the sealed exams have not been touched since they were sealed', () => { const h = f => require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'exams', f))).digest('hex'); assert.match(h('sealed.js'), /^8aed4d55/); assert.match(h('sealed2.js'), /^38053628/); });
+test('what it was told outranks what it concluded', () => { const x = Brain.load(bytes); go(x.encode(['jackal', 'is', 'a', 'fruit'].map(w => x.id.get(w)), { tag: 1.2, from: 2 })); assert.ok(has(x, 'jackal').includes('is a fruit')); assert.deepEqual(x.secondThoughts(), ['jackal is a fruit']); assert.ok(!has(x, 'jackal').includes('is a fruit')); assert.equal(say(x, 'what is a jackal?'), 'a jackal is a mammal'); });

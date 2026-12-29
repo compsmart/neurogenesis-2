@@ -1,20 +1,23 @@
 # Lofi brain
 
-A small simulated brain you can talk to. It learns a fact from one sentence, asks questions of its own, sleeps to file its memories, and works out its own ways of thinking through trial and error. When it runs short of room, it grows new cells: 60,897 on day 10 and 317,647 on day 50. There is no backpropagation and there are no dependencies.
+A small simulated brain you can talk to. It learns a fact from one sentence, follows a short conversation, compares things, acts in a little room, and carries on thinking when you leave it alone. It sleeps to file its memories, and when it runs short of room it grows new cells: 60,897 on day 10 and 613,551 on day 79. There is no backpropagation and there are no dependencies.
 
 ![Pixel drawing of the brain. Each dot stands for a few cells.](docs/brain.png)
 
 ```
-you    marcus is a nurse
+you    my dog is called pixel
 brain  i will remember that
-brain  where does marcus live?
-you    porto
-brain  marcus lives in porto
-you    where does marcus work?
-brain  marcus is a nurse. a nurse works in the hospital
+you    pixel likes cheese
+brain  your dog is called pixel
+you    what does he like?
+brain  pixel likes cheese
+you    how is a shark like a whale?
+brain  they both can not walk and they both can swim
+you    push the red ball
+brain  i push the red ball
 ```
 
-It is not a language model: it knows 1,671 words and about 2,500 short facts. What makes it interesting is how it gets there.
+It is not a language model: it knows 1,864 words and about 4,400 short memories. What makes it interesting is how it gets there.
 
 ## Try it
 
@@ -25,6 +28,9 @@ npm start           # the interactive page, at http://127.0.0.1:8080
 npm run chat        # talk to it in a terminal (:help lists the commands)
 npm run raise       # childhood: raise a brain from nothing, about 40 seconds
 npm run life        # the next 40 days, about 5 minutes
+npm run talk        # the conversation, comparing and room exams
+npm run shapes      # the puzzle exam
+npm run alone       # leave it alone and see what it thinks about
 npm run bench       # the same tests on every version, a few minutes
 npm run amnesia     # does sleep protect new memories?
 npm test
@@ -32,39 +38,52 @@ npm test
 
 ## What it does
 
-- **Grows.** Each region sprouts new cells when it fills up or keeps being surprised. After 40 days in a bigger world it still knew over 99% of what it had been told. The same brain without growth had lost 95% of it, and most of its childhood too.
-- **Asks.** It notices gaps, makes up a question by thinking of something similar, and learns from your answer.
-- **Learns in one go.** Each new sentence recruits its own cells in the hippocampus.
-- **Sleeps.** At night it replays the day into cortex. Silence the hippocampus straight after it learns 12 new facts and all 12 are gone. Let it sleep first and 11 survive. Nothing in the code says that should happen.
-- **Groups words by use.** Animals, colors, numbers and days end up sharing cells without being told what any of them are.
-- **Invents its own thinking moves.** It is born able to pick a word, bring something to mind and change the question. Those combine in 45 ways, plus one that arrives after childhood. It finds the useful ones by itself, and forgets the ones that stop working.
+- **Knows things by their properties.** An otter is not only a word: it lights up "is a mammal" and "eats fish". That is how it says what two things share, how they differ, and which one is the odd one out.
+- **Follows connections.** It can join facts through any kind of link, and learns from right and wrong which links carry something over. A judge works in the court, so Marta the judge does too. Marta has a cat, but that does not make her eat fish.
+- **Sees and acts.** In a small room it learned what "red" and "ball" look like and what "push" does. It carries out most orders whose words it had never practised together.
+- **Has an inner life.** Left alone it mulls things over, plays, puts two facts together and keeps the result, thinks of something to ask you, or dozes off.
+- **Grows.** Each region sprouts new cells when it fills up or keeps being surprised. The same brain without growth lost 95% of what it was told, and most of its childhood too.
+- **Learns in one go, then sleeps on it.** Silence the hippocampus straight after it learns 12 new facts and all 12 are gone. Let it sleep first and they survive. Nothing in the code says that should happen.
+- **Invents its own thinking moves.** It is born able to pick a word, bring something to mind and change the question. It finds the useful combinations by itself, and forgets the ones that stop working.
 - **Breaks like a brain.** Silence any region and see what fails.
 
 ## How well it works
 
-| Test | v1: no thinking | v2: moves built by hand | v3, or v4 on day 10 | v4 on day 50 |
+Each exam was written and committed before the parts it tests were built. v5 sat them once, unseen. Figures are averages of three brains.
+
+| Sealed exam | Questions | v4, day 50 | v5, day 75 |
+|---|---|---|---|
+| Conversation: who "he" is, why, what were we talking about | 31 | 29% | 86% |
+| Alike and different | 14 | 17% | 90% |
+| Orders whose words were never practised together | 40 | 0%, it had no body | 75% |
+| New kinds of puzzle | 41 | 20% | 70% |
+
+The exams also exposed several bugs, which were then fixed. The shipped brain scores higher on the same questions, but that is no longer a fair test. [Results](docs/RESULTS.md) has both sets of numbers, and what still fails.
+
+The older tests, on the brain that ships:
+
+| Test | v1 | v3 | v4, day 50 | v5, day 79 |
 |---|---|---|---|---|
-| Picking the right fact, then following it (16) | 0% | 0% | 0% | 100% |
-| Joining two facts (20) | 15% | 100% | 95% | 100% |
-| Following a chain of six facts (12) | 0% | 100% | 92% | 75% |
-| Recall quiz on childhood facts (120) | 92% | 96% | 94% | 94% |
-| Odd wordings (28) | 57% | 61% | 61% | 64% |
-| Knowing when to say no (12) | 83% | 100% | 83% | 75% |
-| Guessing by likeness (10) | 0% | 90% | 60% | 60% |
-| Admitting it does not know (10) | 100% | 100% | 90% | 60% |
+| Recall quiz on childhood facts (120) | 92% | 94% | 94% | 100% |
+| Joining two facts (20) | 15% | 95% | 100% | 100% |
+| Following a chain of six facts (12) | 0% | 92% | 75% | 83% |
+| Picking the right fact, then following it (16) | 0% | 0% | 100% | 100% |
+| Knowing when to say no (12) | 83% | 83% | 75% | 100% |
+| Admitting it does not know (10) | 100% | 90% | 60% | 100% |
+| Guessing by likeness (10) | 0% | 60% | 60% | 70% |
+| Odd wordings (28) | 57% | 61% | 64% | 64% |
 
-The first row is the point of v4. Nobody taught it that skill, and the code did not change between day 10 and day 50. It came from living.
-
-Not everything improved. It admits ignorance less often, and letting it choose its own questions taught it no more than a teacher choosing at random. Most of these tests are small, and results vary between brains. [Results](docs/RESULTS.md) has the full picture.
+Most of these tests are small, and results vary between brains.
 
 ## Find your way around
 
 | Path | What it is |
 |---|---|
-| `web/` | The page and the current engine (v4). `brain.js` is the brain itself, `world.js` the world it lives in |
+| `web/` | The page and the current engine (v5). `brain.js` is the brain itself, `things.js` properties and comparing, `mind.js` conversation and idle thought, `room.js` its room, `world.js` the world it is told about |
 | `scripts/` | Command-line tools |
 | `test/` | Tests |
-| `history/` | v1 to v3, kept so that the comparison can be re-run |
+| `exams/` | The sealed exams, and the practice versions |
+| `history/` | v1 to v4, kept so that the comparison can be re-run |
 | `docs/` | How it works, how it is raised, and how well it does |
 
 - [Architecture](docs/ARCHITECTURE.md): the cells, the regions, what happens during one question, and which parts are shortcuts
@@ -74,4 +93,4 @@ Not everything improved. It admits ignorance less often, and letting it choose i
 
 ## What it is not
 
-It is not a faithful simulation of a brain. The principles are borrowed from biology, but the wiring was designed, and several steps are shortcuts. They are listed in [Architecture](docs/ARCHITECTURE.md#what-is-a-shortcut).
+It is not a faithful simulation of a brain. The principles are borrowed from biology, but the wiring was designed, and several steps are shortcuts. Nothing here suggests that it feels or is aware of anything. The shortcuts are listed in [Architecture](docs/ARCHITECTURE.md#what-is-a-shortcut).
