@@ -1,4 +1,12 @@
-# NeuroGenesis V8 · Learning lab
+# NeuroGenesis V9 · Living lab
+
+[Experiments and setup](cognition/README.md) · [V8 vs V9 conversation](cognition/results/conversation.json) · [Gymnasium training](cognition/gym_train.py) · [Prediction tests](cognition/results/transfer.json)
+
+Run `npm start` and open [V9](http://127.0.0.1:8080/v9.html). Alternatively run `npm run v9:build` to make a standalone offline HTML file or `npm run v9 -- out/session.json` after creating the output directory for a terminal session.
+
+Explore the difference between seeing two identical red balls and testing whether each floats. Teach a noun, its class and inherited properties. Leave a question open while the lab reads. A small recurrent circuit keeps track of the current subject. Gymnasium rewards connect colour and object words with sensor channels. Language patterns, search and numerical hypotheses are deliberately constrained.
+
+## V8 · Learning lab
 
 **[What it can do](bio/README.md)** · [Conversation assessment](bio/CONVERSATION.md) · [GPU run](bio/results/vast.json) · [Experiment plan](bio/PLAN.md)
 
