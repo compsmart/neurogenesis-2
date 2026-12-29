@@ -6,6 +6,7 @@ const LAYOUT = {
   1: { skip: [800, 800, 5000, 4000, 2400], hip: 10000, tracts: [['read', 800], ['assoc', 2400], ['hint', 5000], ['kin', 2400], ['cue', 2400], ['said', 2400], ['pcue', 5000], ['mcue', 90], ['rec', 10000], ['chain', 10000], ['hcon', 10000], ['hbro', 10000]] },
   2: { skip: [900, 900, 900, 900, 5000, 4000, 2700], hip: 12000, tracts: [['read', 800], ['assoc', 2700], ['hint', 5000], ['mean', 2700], ['alike', 3000], ['kin', 2700], ['cue', 2700], ['said', 2700], ['pcue', 5000], ['retort', 4000], ['mcue', 90], ['rec', 12000], ['chain', 12000], ['hcon', 12000], ['hbro', 12000]] },
 };
+LAYOUT[3] = LAYOUT[2];
 function oldFacts(bytes) {
   const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length); let o = 0;
   const u32 = n => { const a = new Uint32Array(buf, o, n); o += n * 4; return a; }, f32 = n => { const a = new Float32Array(buf, o, n); o += n * 4; return a; }, pad = x => x + (4 - x % 4) % 4;

@@ -4,45 +4,48 @@ const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const REG = {
   vis: ['Sight', 'visual cortex', 'Reads your letters, two at a time.', [96, 196, 190]],
-  wer: ['Words', "Wernicke's area", 'Recognises whole words. New words recruit fresh cells here.', [240, 176, 82]],
+  wer: ['Words', "Wernicke's area", 'Recognises whole words. It grows as the vocabulary does.', [240, 176, 82]],
   con: ['Meaning', 'temporal cortex', 'One small cluster per word, wired to everything the word goes with.', [236, 122, 98]],
   hub: ['Likeness', 'temporal pole', 'Cells shared between words used alike. Lets it guess by resemblance.', [244, 148, 84]],
   pfc: ['Focus', 'prefrontal cortex', 'Keeps your sentence in mind while it searches.', [244, 214, 120]],
-  hip: ['Memory', 'hippocampus', 'Stores each sentence in one go and replays it at night.', [112, 200, 150]],
+  hip: ['Memory', 'hippocampus', 'Stores each sentence in one go and replays it at night. Grows fresh cells before it fills up.', [112, 200, 150]],
   acc: ['Checking', 'cingulate cortex', 'Weighs how well a memory answers the question.', [250, 232, 205]],
   str: ['Choice', 'striatum', "Picks an answer or a way to keep thinking. Moves it invents get cells here.", [202, 140, 222]],
-  seq: ['Order', 'parietal cortex', 'Fires for one word right after another. Predicts the next.', [222, 140, 172]],
+  seq: ['Order', 'parietal cortex', 'Fires for one word right after another. Sprouts new cells where it keeps being surprised.', [222, 140, 172]],
   cer: ['Rhythm', 'cerebellum', 'Fires for exact runs of three words, sharpening the next-word guess.', [166, 190, 116]],
+  ang: ['Kinds', 'angular gyrus', 'Knows what is usually said about each kind of thing, so it can expect things nobody told it.', [150, 206, 214]],
   bro: ['Speech', "Broca's area", 'Word clusters race here; the first to fire gets said.', [244, 104, 134]],
   amy: ['Mood', 'amygdala', 'Links words to joy or fear, and colours how it feels.', [255, 84, 72]],
   mod: ['Drive', 'brainstem', 'Releases dopamine, noradrenaline and acetylcholine.', [168, 190, 226]],
 };
-const SPOT = { vis: [91.5, 42], wer: [81, 57], con: [60, 72], hub: [27, 73], pfc: [12, 27], hip: [55, 28], acc: [45, 42], seq: [54, 10], cer: [79, 80], bro: [14, 47], amy: [65, 48], mod: [60, 95] };
+const SPOT = { vis: [91.5, 42], wer: [81, 57], con: [60, 72], hub: [27, 73], pfc: [10, 36], hip: [55, 28], acc: [45, 42], seq: [54, 10], cer: [79, 80], bro: [18, 56], amy: [65, 48], mod: [60, 95], ang: [73, 21] };
 const PHASE = { rest: 'Resting', reading: 'Listening', storing: 'Storing it in the hippocampus', remembering: 'Searching its memory', deciding: 'Deciding how to answer', comparing: 'Asking itself what this resembles', speaking: 'Speaking', asleep: 'Asleep, replaying the day', dreaming: 'Dreaming' };
 
 /* ---------- picture ---------- */
 let brain = new Brain(5);
-const map = Atlas.build(brain.list), { GW, GH, pos } = map, cx = $('cv').getContext('2d'), rx = $('ras').getContext('2d');
-const img = cx.createImageData(GW, GH), px = new Uint32Array(img.data.buffer), heat = new Float32Array(brain.N), regOf = new Uint8Array(brain.N), names = brain.list.map(r => r.name), mid = {};
-brain.list.forEach((r, i) => regOf.fill(i, r.base, r.base + r.n + r.ni)); map.info.forEach(i => { if (i.x) mid[i.name] = i; });
-mid.hip = { x: 142, y: 98 };
+/* the full-grown sizes, so a young brain shows up as small patches that spread */
+const ADULT = { wer: [5400, 1350], con: [5400, 1350], pfc: [3600, 900], bro: [5400, 1350], hip: [157500, 39375], seq: [23000, 5750], cer: [36000, 9000] };
+const map = Atlas.build(brain.list.map(r => ({ name: r.name, n: (ADULT[r.name] || [r.n])[0], ni: ADULT[r.name] ? ADULT[r.name][1] : r.ni }))), { GW, GH, owner } = map, cx = $('cv').getContext('2d'), rx = $('ras').getContext('2d');
+const img = cx.createImageData(GW, GH), px = new Uint32Array(img.data.buffer), heat = new Float32Array(GW * GH), names = brain.list.map(r => r.name), mid = {};
+let pos, used, seen, shape; map.info.forEach(i => { mid[i.name] = i; });
+/* find a dot for every cell; done again whenever cells have grown */
+function fit() { if (seen === brain && shape === brain.shape) return; seen = brain; shape = brain.shape; ({ pos, used } = map.place(brain.list)); blink = []; lit = []; }
 const rgb = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0, BG = rgb(43, 20, 32), SH = names.map(n => { const c = REG[n][3], t = []; for (let i = 0; i < 64; i++) { const h = i / 63, k = 0.46 + 0.54 * Math.min(1, h * 1.8), w = Math.max(0, h - 0.5) * 1.7; t.push(rgb(...c.map((v, j) => { const base = [43, 20, 32][j] * (1 - k) + v * k; return Math.min(255, base + (255 - base) * w) | 0; }))); } return Uint32Array.from(t); }), DEAD = rgb(24, 10, 18);
 let onscreen = true; const eye = new IntersectionObserver(e => { onscreen = e[0].isIntersecting; }); eye.observe($('cv'));
 let packets = [], blink = [], lit = [];
 function paint() {
-  px.fill(BG);
-  for (let c = 0; c < heat.length; c++) { const h = heat[c]; px[pos[c]] = SH[regOf[c]][h * 63 | 0]; if (h > 0.004) heat[c] = h * (calm ? 0.93 : 0.86); else heat[c] = 0; }
-  for (const c of lit) { const p = pos[c], s = SH[regOf[c]][30]; for (const d of [1, -1, GW, -GW]) if (px[p + d] !== BG) px[p + d] = s; } for (const c of lit) px[pos[c]] = SH[regOf[c]][63];
-  for (const r of brain.list) if (r.loss) for (let c = 0; c < r.n; c++) if (!brain.alive(r, c)) px[pos[r.base + c]] = DEAD;
-  for (const w of brain.hold) for (let k = 0; k < 2; k++) { const c = brain.R.pfc.base + w * 2 + k; heat[c] = Math.max(heat[c], 0.75); }
+  fit(); px.fill(BG);
+  brain.list.forEach((r, i) => { const d = map.dots[i].px, sh = SH[i], gone = r.loss; for (let j = 0, m = used[i]; j < m; j++) { const k = d[j], h = heat[k]; px[k] = gone && ((Math.imul(j + 1, 2654435761) >>> 0) / 4294967296) < gone ? DEAD : sh[h * 63 | 0]; if (h > 0.004) heat[k] = h * (calm ? 0.93 : 0.86); else heat[k] = 0; } });
+  for (const c of lit) { const p = pos[c], s = SH[owner[p]][30]; for (const d of [1, -1, GW, -GW]) if (px[p + d] !== BG) px[p + d] = s; } for (const c of lit) { const p = pos[c]; px[p] = SH[owner[p]][63]; }
+  for (const w of brain.hold) for (let k = 0; k < 2; k++) { const p = pos[brain.R.pfc.base + w * 2 + k]; heat[p] = Math.max(heat[p], 0.75); }
   if (blink.length) { const on = calm || performance.now() % 700 < 420; for (const c of blink) { const p = pos[c]; if (on) { px[p] = 0xffffffff; for (const d of [1, -1, GW, -GW]) if (blink.length < 40) px[p + d] = 0xff8ae0ff; } } }
   packets = packets.filter(q => { const a = mid[q.a], b = mid[q.b], t = (q.t += 0.075), u = 1 - t, mx = (a.x + b.x) / 2 + q.o, my = (a.y + b.y) / 2 - 16 + q.o; const x = u * u * a.x + 2 * u * t * mx + t * t * b.x | 0, y = u * u * a.y + 2 * u * t * my + t * t * b.y | 0; if (x > 0 && y > 0 && x < GW - 1 && y < GH - 1) { const k = y * GW + x, c = SH[names.indexOf(q.a)][60]; px[k] = px[k + 1] = c; } return t < 1; });
   cx.putImageData(img, 0, 0);
 }
 function scroll(sp) {                             // spike raster: one row per region, newest at the right
   rx.drawImage($('ras'), -1, 0); rx.fillStyle = '#1f0d17'; rx.fillRect(GW - 1, 0, 1, 48);
-  const n = {}; for (const c of sp) { const r = regOf[c]; n[r] = (n[r] || 0) + 1; }
-  order.forEach((name, row) => { const r = names.indexOf(name), k = n[r]; if (k) { rx.fillStyle = `rgba(${REG[name][3]},${Math.min(1, 0.35 + k / 12)})`; rx.fillRect(GW - 1, row * 3.6 + 0.5 | 0, 1, 3); } });
+  const n = {}; for (const c of sp) { const r = owner[pos[c]]; n[r] = (n[r] || 0) + 1; }
+  order.forEach((name, row) => { const r = names.indexOf(name), k = n[r]; if (k) { rx.fillStyle = `rgba(${REG[name][3]},${Math.min(1, 0.35 + k / 12)})`; rx.fillRect(GW - 1, row * 3.4 + 0.5 | 0, 1, 3); } });
 }
 const order = Object.keys(REG);
 for (const [n, [x, y]] of Object.entries(SPOT)) { const s = document.createElement('span'); s.textContent = n === 'acc' ? 'Choice' : REG[n][0]; s.style.left = x + '%'; s.style.top = y + '%'; $('map').append(s); }
@@ -65,7 +68,7 @@ function frame() {
     }
     if (debt > 30) debt = 0;
   } else if (!document.hidden) brain.idle();
-  const sp = brain.raster; for (const c of sp) heat[c] = 1; lit = sp;
+  fit(); const sp = brain.raster; for (const c of sp) heat[pos[c]] = 1; lit = sp;
   if (!calm) for (let i = 0; i < brain.flows.length && packets.length < 70; i += 2) if (Math.random() < 0.3 && mid[brain.flows[i]] && mid[brain.flows[i + 1]]) packets.push({ a: brain.flows[i], b: brain.flows[i + 1], t: 0, o: Math.random() * 18 - 9 });
   paint(); scroll(sp); crackle(sp.length);
   const ph = job && job.label ? job.label : PHASE[brain.phase]; if (ph !== shown) { shown = ph; $('phase').textContent = ph === 'Resting' ? `Resting. ${brain.N.toLocaleString('en')} cells, ${brain.synapses().toLocaleString('en')} learned synapses` : ph; }
@@ -93,7 +96,7 @@ const pluck = w => { if (au) { let h = 0; for (const c of w) h = h * 31 + c.char
 let words = [];
 const sayBox = (html, hear) => { $('say').className = hear ? 'hear' : ''; $('say').innerHTML = html; };
 function hearing(list, i) { sayBox(list.map((w, k) => k === i ? `<i>${esc(w)}</i>` : esc(w)).join(' '), true); }
-const part = c => c.m.edit === 1 ? `dropped “${c.from}”` : c.m.to === 0 ? `went from ${c.from} to ${c.to}` : c.m.to === 1 ? `thought of ${c.to}, which is like ${c.from}` : c.m.to === 2 ? `read “${c.from}” as “${c.to}”` : `went from ${c.from} to ${c.to}, which go together`;
+const part = c => c.m.edit === 3 ? 'set that memory aside and looked again' : c.m.edit === 1 ? `dropped “${c.from}”` : c.m.to === 0 ? `went from ${c.from} to ${c.to}` : c.m.to === 1 ? `thought of ${c.to}, which is like ${c.from}` : c.m.to === 2 ? `read “${c.from}” as “${c.to}”` : `went from ${c.from} to ${c.to}, which go together`;
 const via = r => r.chain && r.chain.length ? `No memory settled it, so it used its own moves: it ${r.chain.map(part).join(', then ')}. ` : '';
 const KIND = {
   stored: r => r.stored ? `New memory: ${r.stored.cells} hippocampus cells, ${r.stored.synapses} new synapses.` : r.known ? 'It already knew that, so the memory got stronger.' : brain.R.mod.loss > 0.7 ? 'Nothing was stored: no acetylcholine from the brainstem.' : 'Nothing was stored: no working hippocampus.',
@@ -103,6 +106,38 @@ const KIND = {
   cortex: () => 'No memory surfaced, so cortex guessed from word habits alone.', blind: () => 'The words never got through.', silence: () => '',
 };
 function entry(q) { const li = document.createElement('li'); li.innerHTML = `<div class="q">${esc(q)}</div><div class="a"></div><p class="w"></p>`; $('log').prepend(li); while ($('log').children.length > 30) $('log').lastChild.remove(); return li; }
+/* ---------- it asks you ---------- */
+let asking = null, lastAsk = 0;
+const W = l => l.map(w => brain.words[w]).join(' '), wh = a => /^(what|where|who|when|how)$/.test(brain.words[a.q[0]]);
+/* put its question to you; topic = the word it was just told about, or nothing to let it pick */
+function wonders(topic, quiet) {
+  add(function* () {
+    if (!brain.grown) return null; let a = null;
+    for (let k = 0; k < (topic > 0 ? 4 : 12) && !a; k++) { const x = yield* brain.wonderAbout(topic > 0 ? 1 : 8, topic || -1); if (!x) { if (topic > 0) break; continue; } if (wh(x) && brain.hunch(x.frame, x.about) > 0.4 && (topic > 0 ? x.worth > 0.03 : x.sim > 0.4)) a = x; }
+    if (!a) return null; const said = []; brain.phase = 'speaking';
+    for (const w of a.q) { brain.burst('bro', brain.group('bro', w)); brain.burst('con', brain.group('con', w)); yield* brain.run(9); said.push(brain.words[w]); pluck(brain.words[w]); sayBox(esc(said.join(' '))); }
+    return a;
+  }, { label: 'Wondering', done(a) {
+    if (!a) { if (!quiet) { const li = entry('You let it ask.'); li.querySelector('.a').textContent = 'nothing comes to mind'; li.querySelector('.w').textContent = brain.grown ? 'Tell it about something new first.' : 'It is still too young to ask. Let it live a day.'; } return; }
+    const text = W(a.q) + '?', li = entry('It wonders:'); li.className = 'own'; li.querySelector('.a').textContent = text; li.querySelector('.w').textContent = `It worked this out from what it knows about ${brain.words[a.like]}. A word or two is enough.`; sayBox(esc(text));
+    const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<button>Nobody knows</button>'; row.firstChild.onclick = () => { row.remove(); asking = null; hint(); brain.satisfied(a, false); li.querySelector('.w').textContent = 'You said nobody knows. It will ask less of that kind.'; keep(); }; li.append(row);
+    asking = { a, li, n: brain }; hint();
+  } });
+}
+const hint = () => { if (!flat) $('msg').placeholder = asking ? 'Answer: ' + W(asking.a.q) + '?' : 'Ask it or teach it'; };
+/* you answered: turn a word or two into a sentence, the way it is said of the thing it was thinking of */
+function answered(text) {
+  const { a } = asking, q = W(a.q), tk = Brain.flip(Brain.tokens(text)); asking = null; hint(); if (!tk.length) return;
+  if (/^(i do not know|no idea|nobody knows|dunno|idk|not sure|no one knows)/.test(tk.join(' '))) { brain.satisfied(a, false); const li = entry(text); li.querySelector('.a').textContent = 'ok'; li.querySelector('.w').textContent = 'It will ask less of that kind.'; return; }
+  const li = entry(text); hearing(tk, 0); document.querySelectorAll('#log .row').forEach(e => e.remove());
+  add(function* () {
+    const name = brain.words[a.about]; let s = tk;
+    if (!tk.includes(name)) { const ids = []; for (const t of tk) { let i = brain.id.get(t); if (i === undefined) { yield* brain.hear([t], { strict: true }); i = brain.id.get(t); } if (i > 2) ids.push(i); } const whole = tk.length < 5 && (yield* brain.phrase(a, ids)); if (whole) s = whole.map(w => brain.words[w]); }
+    yield* Life.learn(brain, { s: s.join(' ') }, q); brain.satisfied(a, true); return s.join(' ');
+  }, { label: 'Learning the answer', done(x) { sayBox(esc(x)); li.querySelector('.a').textContent = x; li.querySelector('.w').textContent = 'So that is how it is. New memory, tied to its own question.'; after(); } });
+}
+$('curious').onclick = () => { if (!ready || flat || job) return; wonders(0); };
+
 function send(text, then) {
   const li = entry(text); let heard = 0; const tk = Brain.tokens(text); words = [];
   add(() => { hearing(tk, 0); packets.length = 0; document.querySelectorAll('#log .row').forEach(e => e.remove()); return brain.turn(text, { gap: 6, onHear: () => hearing(tk, ++heard), onSay: w => { if (w === '|') words.push('. '); else { words.push(w); pluck(w); } sayBox(esc(words.join(' ').replace(/ \. /g, '. '))); } }); }, {
@@ -110,10 +145,12 @@ function send(text, then) {
       const t = r.text || '(silence)'; sayBox(esc(t)); li.querySelector('.a').textContent = t; li.querySelector('.w').textContent = (KIND[r.kind] || (() => ''))(r) + (r.newWords.length && r.kind !== 'dunno' ? ` New ${r.newWords.length > 1 ? 'words' : 'word'}: ${r.newWords.join(', ')}.` : '');
       if (brain.trial && r.text) { const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<button>Good answer</button><button>Wrong</button>'; [1, -1].forEach((v, i) => row.children[i].onclick = () => { row.remove(); add(() => brain.feedback(v), { done: () => { li.querySelector('.w').textContent += v > 0 ? ' Praised: dopamine strengthened what it just did.' : ' Scolded: that link is weaker now. Tell it the right answer, or ask again.'; after(); } }); }); li.append(row); }
       after(); then && then(r);
+      // told about something it had never met: it often wants to know more
+      if (!then && r.stored && r.newWords.length && brain.grown && !jobs.length) { const x = r.newWords.map(w => brain.id.get(w)).filter(i => i > 2 && brain.cue.n[i * 3])[0]; if (x) wonders(x, true); }
     } });
 }
 function after() { const s = brain.sleepy; $('tired').textContent = s > 0.75 ? 'It is worn out.' : s > 0.3 ? 'Getting tired.' : ''; keep(); }
-$('ask').onsubmit = e => { e.preventDefault(); const v = $('msg').value.trim(); if (!v || !ready || flat) return; $('msg').value = ''; guess(); v.match(/[^.!?\n]+[.!?]*/g).slice(0, 6).forEach(s => /[a-z0-9]/i.test(s) && send(s.trim())); $('tip').hidden = true; };
+$('ask').onsubmit = e => { e.preventDefault(); const v = $('msg').value.trim(); if (!v || !ready || flat) return; $('msg').value = ''; guess(); if (asking && asking.n !== brain) asking = null; if (asking && !Brain.asks(v, Brain.tokens(v)) && !/[.!?]\s+\S/.test(v)) { answered(v); return; } asking = null; hint(); v.match(/[^.!?\n]+[.!?]*/g).slice(0, 6).forEach(s => /[a-z0-9]/i.test(s) && send(s.trim())); $('tip').hidden = true; };
 const TRY = ['bella is a poodle', 'what does bella eat?', 'can bella fly?', 'what do cows eat?', 'ana is a pilot', 'what does ana fly?', 'what is a swan?', 'the dragon eats rocks', 'what does the dragon eat?', 'can a penguin fly?', 'how are you?', 'tell me about the moon', 'is ice hot?', 'what do you like?', 'who flies a plane?', 'what comes after six?', 'what is a zebra?'];
 $('chips').innerHTML = TRY.map(t => `<button>${t}</button>`).join(''); [...$('chips').children].forEach(b => b.onclick = () => ready && !flat && send(b.textContent));
 function guess() {                                // live next-word odds for whatever is in the box
@@ -125,7 +162,7 @@ function guess() {                                // live next-word odds for wha
 $('msg').oninput = guess;
 $('speed').onclick = () => { speed = speed === 1 ? 6 : speed === 6 ? 0.15 : 1; $('speed').textContent = { 1: 'Normal speed', 6: 'Fast speed', 0.15: 'Slow motion' }[speed]; };
 function nap(n, dream, then) {
-  let k = 0; add(() => brain.sleep(n, { gap: 0, dream, onReplay: t => { if (k++ % 3 === 0) sayBox(esc(t), true); }, onDream: t => { sayBox(esc(t) + '…'); dreams.push(t); } }), { speed: 1, done(r) { sayBox(''); const li = entry('It slept.'); li.querySelector('.a').textContent = dreams.length ? 'dreamt: ' + dreams.join('; ') : ''; li.querySelector('.w').textContent = r ? `${r} memories replayed into cortex.` : 'With no hippocampus there was nothing to replay.'; dreams = []; after(); then && then(); } });
+  let k = 0; add(() => brain.sleep(n, { fresh: true, gap: 0, dream, onReplay: t => { if (k++ % 3 === 0) sayBox(esc(t), true); }, onDream: t => { sayBox(esc(t) + '…'); dreams.push(t); } }), { speed: 1, done(r) { sayBox(''); const li = entry('It slept.'); li.querySelector('.a').textContent = dreams.length ? 'dreamt: ' + dreams.join('; ') : ''; li.querySelector('.w').textContent = r ? `${r} memories replayed into cortex.` : 'With no hippocampus there was nothing to replay.'; dreams = []; after(); then && then(); } });
 }
 let dreams = [];
 $('sleep').onclick = () => { if (!ready || flat) return; const s = speed; speed = Math.max(speed, 8); nap(110, 3, () => { speed = s; }); };
@@ -169,14 +206,14 @@ function look(w) {
 $('find').onsubmit = e => { e.preventDefault(); const t = Brain.tokens($('wq').value)[0]; if (ready && t) look(t); };
 
 /* ---------- school ---------- */
-let shipped = null, mine = null;
+let shipped = null, mine = null, life = null;
 const bars = l => $('curve').innerHTML = Array.from({ length: shipped ? shipped.curve.length - 1 : 10 }, (_, i) => { const v = l && l[i] !== undefined ? l[i] : null; return `<div class="${v === null ? 'old' : ''}"><b>${v === null ? '' : Math.round(v)}</b><i style="height:${(v === null ? (shipped ? shipped.curve[i] : 0) : v) * 0.72}%"></i>${i + 1}</div>`; }).join('');
-const lock = (on, text) => { flat = on; ['raise', 'quiz', 'orig', 'read', 'sleep', 'send', 'amn'].forEach(i => $(i).disabled = on); $('prog').hidden = !on; if (on) $('prog').firstElementChild.style.width = 0; $('msg').placeholder = on ? text : 'Ask it or teach it'; };
+const lock = (on, text) => { flat = on; ['raise', 'quiz', 'orig', 'read', 'sleep', 'send', 'amn', 'curious', 'day'].forEach(i => $(i).disabled = on); $('prog').hidden = !on; if (on) $('prog').firstElementChild.style.width = 0; if (on) { asking = null; $('msg').placeholder = text; } else hint(); };
 /* two taps, since both of these erase what it has been taught */
 const sure = (id, ask, go) => { const b = $(id), was = b.textContent; let t; b.onclick = () => { if (!ready || flat || job) return; if (b.textContent === ask) { clearTimeout(t); b.textContent = was; go(); } else { b.textContent = ask; t = setTimeout(() => b.textContent = was, 4000); } }; };
 const raise = () => {
   order.forEach(n => hurt(n, 0)); lock(true, 'It is in school'); $('log').innerHTML = ''; sayBox(''); $('res').textContent = 'It knows nothing yet, not one word.';
-  brain = new Brain(Math.random() * 1e6 | 0); mine = []; moves([]); bars(mine); const t0 = performance.now(); let day = 0;
+  brain = new Brain(Math.random() * 1e6 | 0); life = null; dayText(); mine = []; moves([]); bars(mine); const t0 = performance.now(); let day = 0;
   add(() => School.raise(brain, { on(e) {
     $('prog').firstElementChild.style.width = e.p * 100 + '%';
     if (e.kind === 'day' || e.kind === 'quiz' || e.kind === 'night') { day = e.d; $('res').textContent = `Day ${e.d + 1}: ${e.kind === 'day' ? 'listening' : e.kind === 'quiz' ? 'being quizzed' : 'asleep, puzzling over what it got wrong'}. ${brain.words.length - 3} words, ${brain.synapses().toLocaleString('en')} synapses.`; }
@@ -185,52 +222,90 @@ const raise = () => {
   } }), { fast: true, label: 'Growing up', done(s) { lock(false); brain.settle(); $('res').textContent = `Raised in ${Math.round((performance.now() - t0) / 1000)} seconds. It scores ${Math.round(s * 100)}% on questions held back from its drills. This is the brain you're talking to now.`; after(); look('moon'); guess(); moves(brain.moves.filter(Boolean)); } });
 };
 sure('raise', 'Tap again to erase it', raise);
+/* one more day in the bigger world: it is told things, asks its own questions, goes to school and sleeps on it */
+const dayText = () => { $('age').textContent = life ? `It is ${life.day} days old and has been told ${(life.told.length + 455).toLocaleString('en')} different things.` : ''; };
+$('day').onclick = () => {
+  if (!ready || flat || job) return; order.forEach(n => hurt(n, 0)); lock(true, 'It is busy living'); const box = $('dayres'); box.innerHTML = '';
+  life = life || { day: 10, at: 0, seed: 1 + Math.random() * 1e6 | 0, told: [] }; const c0 = brain.N, s0 = brain.synapses(), asked = []; const show = (h, l) => { const p = document.createElement('p'); p.innerHTML = `<b>${h}</b> ${l}`; box.append(p); return p; }; let q = null, young = !brain.grown;
+  if (young) show('First', 'its late-maturing parts come on line, which takes a while.');
+  add(() => Life.live(brain, { days: 1, start: life.day, at: life.at, seed: life.seed, told: life.told.map(i => World.facts[i]), on(e) {
+    if (e.kind === 'heard') sayBox(esc(e.s), true);
+    if (e.kind === 'listened') show('It was told', e.n ? `${e.n} things, such as “${esc(e.like)}”.` : 'nothing new. It has heard everything this little world has to say, so now it only asks and practises.');
+    if (e.kind === 'asked') { asked.push(e.r); if (!q) q = show('It asked', ''); q.innerHTML = '<b>It asked</b> ' + asked.slice(-9).map(r => `${esc(r.q)}? <i>${r.fact ? esc(r.fact.a) : 'nobody knows'}</i>`).join(' · '); sayBox(esc(e.r.q + '?')); }
+    if (e.kind === 'school') show('At school', 'it is practising, and tonight it will sleep on what it got wrong.');
+    if (e.kind === 'move') show('It invented', esc(saying(e.m).toLowerCase()) + '.');
+    if (e.kind === 'day') show('By morning', `it had ${(e.cells - c0).toLocaleString('en')} new cells and ${(e.synapses - s0).toLocaleString('en')} more synapses. Of the new things it was quizzed on, it got ${Math.round(e.first * 100)}% right first time.`);
+  } }), { fast: true, label: 'Living another day', done(r) { life = { ...life, day: life.day + 1, at: r.at, told: r.told.map(f => at.get(f.s)) }; lock(false); brain.settle(); sayBox(''); dayText(); after(); guess(); moves(brain.moves.filter(Boolean)); } });
+};
+const at = new Map(World.facts.map((f, i) => [f.s, i]));
 $('quiz').onclick = () => {
   if (!ready || flat || job) return; lock(true, 'It is taking a test'); const real = brain, miss = [], { hold } = School.split(), puzzles = [...Curriculum.hopTest, ...Curriculum.likeTest, ...Curriculum.oddTest], all = hold.length + puzzles.length; let n = 0, extra = 0;
   brain = Brain.load(real.save()); for (const r of real.list) brain.R[r.name].loss = r.loss;
   const mark = (q, a, r, ok) => { n++; $('prog').firstElementChild.style.width = n / all * 100 + '%'; if (n % 4 === 0) sayBox(esc(q + '?'), true); if (!ok) miss.push([q, r.act === 'dunno' ? "i don't know" : (r.act === 'tell' ? '' : r.act + ', ') + r.words.join(' ')]); };
   add(function* () { const s = yield* School.exam(brain, hold, mark); miss.length = Math.min(miss.length, 4); extra = yield* School.exam(brain, puzzles, mark); return s; }, { fast: true, label: 'Sitting a test', done(s) { brain = real; lock(false); sayBox(''); $('res').innerHTML = `<b>${Math.round(s * 100)}% right</b> on ${hold.length} recall questions, and <b>${Math.round(extra * 100)}%</b> on ${puzzles.length} puzzles that take some thinking. It was drilled on none of them.${miss.length ? ' Some it missed:<ul>' + miss.slice(0, 7).map(m => `<li>${esc(m[0])}? “${esc(m[1])}”</li>`).join('') + '</ul>' : ''}`; } });
 };
-sure('orig', 'Tap again to replace it', async () => { if (!shipped) return; brain = Brain.load(await unzip(shipped.gz)); order.forEach(n => hurt(n, 0)); mine = null; bars(shipped.curve); $('res').textContent = 'The original is back. Anything you taught it is gone.'; $('log').innerHTML = ''; after(); look('moon'); guess(); moves(brain.moves.filter(Boolean)); });
+sure('orig', 'Tap again to replace it', async () => { if (!shipped) return; brain = Brain.load(await unzip(shipped.gz)); life = shipped.life; dayText(); order.forEach(n => hurt(n, 0)); mine = null; bars(shipped.curve); $('res').textContent = 'The original is back. Anything you taught it is gone.'; $('log').innerHTML = ''; after(); look('moon'); guess(); moves(brain.moves.filter(Boolean)); });
 $('read').onclick = () => {
   if (!ready || flat) return; const l = ($('txt').value.match(/[^.!?\n]+[?]?/g) || []).map(s => s.trim()).filter(s => /[a-z]/i.test(s) && !/\?$/.test(s)).slice(0, 200); if (!l.length) return;
   lock(true, 'It is listening to your text'); let i = 0, made = 0; const s0 = speed;
-  add(function* () { for (const s of l) { const t = Brain.flip(Brain.tokens(s)).slice(0, 22); if (!t.length) continue; hearing(t, -1); const ids = yield* brain.hear(t, { eta: 0.08, bond: 0.1, strict: true }); const k = ids.filter(x => x > 2), m = yield* brain.recall(ids); if (m && m.words.join() === k.join()) { for (const c of m.index) brain.tag[c] = 1; } else if (yield* brain.encode(k, { tag: 1.3 })) made++; $('prog').firstElementChild.style.width = ++i / l.length * 70 + '%'; } yield* brain.sleep(60 + l.length * 6); }, { fast: l.length > 12, label: 'Listening to your text', done() { speed = s0; lock(false); sayBox(''); $('res').textContent = ''; const li = entry('You read to it.'); li.querySelector('.a').textContent = `${made} new ${made === 1 ? 'memory' : 'memories'}`; li.querySelector('.w').textContent = 'Go on, ask it about them.'; after(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } }); if (l.length <= 12) speed = 6;
+  add(function* () { for (const s of l) { const t = Brain.flip(Brain.tokens(s)).slice(0, 22); if (!t.length) continue; hearing(t, -1); const ids = yield* brain.hear(t, { eta: 0.08, bond: 0.1, strict: true }); const k = ids.filter(x => x > 2), m = yield* brain.recall(ids); if (m && m.words.join() === k.join()) { for (const c of m.index) brain.tag[c] = 1; } else if (yield* brain.encode(k, { tag: 1.3 })) made++; $('prog').firstElementChild.style.width = ++i / l.length * 70 + '%'; } yield* brain.sleep(60 + l.length * 6, { fresh: true }); }, { fast: l.length > 12, label: 'Listening to your text', done() { speed = s0; lock(false); sayBox(''); $('res').textContent = ''; const li = entry('You read to it.'); li.querySelector('.a').textContent = `${made} new ${made === 1 ? 'memory' : 'memories'}`; li.querySelector('.w').textContent = 'Go on, ask it about them.'; after(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } }); if (l.length <= 12) speed = 6;
 };
 
+/* ---------- fifty days, with and without ---------- */
+const DAYS = [10, 20, 30, 40, 50], GROW = [
+  ['How much of its world it knows', 'Percent of questions answered, including ones nobody has told it about', 'This design', [1, 17, 34, 47, 60], 'Not allowed to grow', [1, 1, 1, 0, 2]],
+  ['What it works out for itself', 'Told Marta is a nurse, and that nurses work in hospitals. Where does Marta work?', 'This design', [0, 1, 8, 18, 29], 'Not allowed to grow', [0, 0, 0, 0, 0]],
+  ['What sinks into cortex', 'With the hippocampus silenced, percent of sentences it can still finish', 'This design', [null, 95, 93, 92, 93], 'Cannot be surprised', [null, 64, 54, 48, 40]],
+];
+$('grow').innerHTML = GROW.map(([t, s, n1, a, n2, b], g) => {
+  const X = i => 34 + i * 58, Y = v => 150 - v * 1.35, line = v => v.map((y, i) => y === null ? '' : `${i && v[i - 1] !== null ? 'L' : 'M'}${X(i)} ${Y(y)}`).join(''), dot = (v, c, q) => v.map((y, i) => y === null ? '' : `<circle cx="${X(i)}" cy="${Y(y)}" r="${q}" fill="${c}" stroke="#2b1420" stroke-width="2"/>`).join('');
+  return `<div><h3>${t}</h3><p>${s}</p><div class="c" data-g="${g}"><svg viewBox="0 0 320 176" role="img" aria-label="${t}. ${n1} reaches ${a[4]} percent by day 50. ${n2}: ${b[4]} percent. All values are in the table below.">${[0, 50, 100].map(v => `<path d="M34 ${Y(v)}H266" stroke="#5a3547"/><text x="28" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join('')}${DAYS.map((d, i) => `<text x="${X(i)}" y="172" text-anchor="middle">${i ? d : 'day ' + d}</text>`).join('')}<path class="x" stroke="#d9b3b0" d=""/><path d="${line(b)}" fill="none" stroke="#c77f9b" stroke-width="2.5"/><path d="${line(a)}" fill="none" stroke="#ffe08a" stroke-width="2.5"/>${dot(b, '#c77f9b', 4)}${dot(a, '#ffe08a', 4.5)}<text class="hi" x="276" y="${Y(a[4]) + 5}">${a[4]}%</text><text x="276" y="${Y(b[4]) + 5}">${b[4]}%</text></svg><div class="t" hidden></div></div><p><span style="color:#ffe08a">\u25cf</span> ${n1} &nbsp; <span style="color:#c77f9b">\u25cf</span> ${n2}</p></div>`; }).join('');
+document.querySelectorAll('#grow .c').forEach(c => {
+  const [, , n1, a, n2, b] = GROW[c.dataset.g], tip = c.querySelector('.t'), x = c.querySelector('.x');
+  const at = e => { const r = c.getBoundingClientRect(), i = Math.max(0, Math.min(4, Math.round(((e.clientX - r.left) / r.width * 320 - 34) / 58))); x.setAttribute('d', `M${34 + i * 58} 12V150`); tip.hidden = false; tip.innerHTML = `Day ${DAYS[i]}<br>${a[i] === null ? 'not tested yet' : `<b>${a[i]}%</b> ${n1.toLowerCase()}<br><b>${b[i]}%</b> ${n2.toLowerCase()}`}`; const px = (34 + i * 58) / 320 * r.width; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, px + (i > 2 ? -tip.offsetWidth - 8 : 8))) + 'px'; };
+  c.onpointermove = c.onpointerdown = at; c.onpointerleave = () => { tip.hidden = true; x.setAttribute('d', ''); };
+});
+$('nums').querySelector('div').innerHTML = `<table><thead><tr><th></th>${DAYS.map(d => `<th>Day ${d}</th>`).join('')}</tr></thead><tbody>${GROW.map(([t, , n1, a, n2, b]) => [[t + ': ' + n1.toLowerCase(), a], [n2, b]].map(([n, v]) => `<tr><th>${n}</th>${v.map(x => `<td>${x === null ? '–' : x + '%'}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table>`;
+
 /* ---------- compare ---------- */
-const CMP = [['Cells', '45,867', 'None; billions of weights', 'About 86 billion'], ['Cells that quiet others', '20%', 'Not applicable', 'About 20% in cortex'], ['Firing', '0.2 times a second each, while answering', 'Everything computes for every word', 'About 0.16 a second in cortex, by one energy-based estimate'], ['Wires per cell', 'About 60', 'Not applicable', 'Thousands'], ['Learns by', 'Local spikes and dopamine', 'Backpropagation over a huge text set', 'Local spikes and chemistry'], ['A new fact', 'Heard once, kept', 'Needs retraining, or fits in the prompt', 'Often once, if it matters'], ['When idle', 'Rests, sleeps, replays, dreams', 'Nothing runs', 'Rests, sleeps, replays, dreams'], ['Knows', '491 words, short facts', 'Much of the written web', 'A lifetime']];
+const CMP = [['Cells', '317,647, and growing', 'None; billions of weights', 'About 86 billion'], ['Cells that quiet others', '20%', 'Not applicable', 'About 20% in cortex'], ['Firing', '0.03 times a second each, while answering', 'Everything computes for every word', 'About 0.16 a second in cortex, by one energy-based estimate'], ['Wires per cell', 'About 12 learned ones', 'Not applicable', 'Thousands'], ['Learns by', 'Local spikes, surprise and dopamine', 'Backpropagation over a huge text set', 'Local spikes and chemistry'], ['A new fact', 'Heard once, kept', 'Needs retraining, or fits in the prompt', 'Often once, if it matters'], ['When full', 'Grows new cells', 'Fixed size', 'Mostly rewires; adults may grow a few new cells'], ['Asks you things', 'Yes, about gaps it notices', 'When prompted to', 'Constantly'], ['When idle', 'Rests, sleeps, replays, dreams', 'Nothing runs', 'Rests, sleeps, replays, dreams'], ['Knows', '1,671 words, 2,480 short memories', 'Much of the written web', 'A lifetime']];
 $('cmp').innerHTML = CMP.map(r => `<tr><td>${r[0]}</td><td data-l="This brain">${r[1]}</td><td data-l="Model">${r[2]}</td><td data-l="You">${r[3]}</td></tr>`).join('');
-const UP = [['Joins two facts', 'Told Rex is a dog. What does Rex eat?', [15, 100, 95], '%'], ['Follows a chain of six facts', 'The longest chain it ever practised was three', [0, 100, 92], '%'], ['Guesses by likeness', 'Told a few things about a wug. What is it?', [0, 90, 60], '%'], ['Knows when to say no', 'Told Rex is a dog. Is Rex a cat?', [83, 100, 83], '%'], ['Recall quiz', 'Facts it was taught, questions it was not drilled on', [92, 96, 94], '%'], ['Odd wordings', 'What do cows eat? Is snow truly cold?', [57, 61, 61], '%'], ['Signals sent per answer', 'Fewer is better', [92022, 22087, 42578], '']];
-$('up').innerHTML = UP.map(([t, s, v, u]) => { const m = u ? 100 : Math.max(...v), f = x => u ? x + u : x.toLocaleString('en'); return `<div><h3>${t}</h3><p>${s}</p>${['No thinking', 'Hand-built', 'Its own'].map((n, i) => `<div class="b${i === 2 ? ' now' : ''}"><span>${n}</span><i style="width:${Math.max(1, v[i] / m * 100)}%"></i><b>${f(v[i])}</b></div>`).join('')}</div>`; }).join('');
+const UP = [['Picks the right fact, then follows it', 'Told four things about Marta and one about nurses. Where does Marta work?', [0, 100], '%'], ['Joins two facts', 'Told Rex is a dog. What does Rex eat?', [95, 100], '%'], ['Follows a chain of six facts', 'The longest chain it ever practised was three', [92, 75], '%'], ['Recall quiz', 'Facts from childhood, questions it was not drilled on', [94, 94], '%'], ['Odd wordings', 'What do cows eat? Is snow truly cold?', [61, 64], '%'], ['Knows when to say no', 'Told Rex is a dog. Is Rex a cat?', [83, 75], '%'], ['Guesses by likeness', 'Told a few things about a wug. What is it?', [60, 60], '%'], ['Admits it does not know', 'What does the glorp eat?', [90, 60], '%'], ['Signals sent per answer', 'Fewer is better', [42578, 84490], '']];
+$('up').innerHTML = UP.map(([t, s, v, u]) => { const m = u ? 100 : Math.max(...v), f = x => u ? x + u : x.toLocaleString('en'); return `<div><h3>${t}</h3><p>${s}</p>${['Day 10', 'Day 50'].map((n, i) => `<div class="b${i ? ' now' : ''}"><span>${n}</span><i style="width:${Math.max(1, v[i] / m * 100)}%"></i><b>${f(v[i])}</b></div>`).join('')}</div>`; }).join('');
 /* the moves it worked out for itself */
 const FROM = ['the word the memory is about', 'the word the memory leaves unexplained', 'the strangest word', 'the rarest word', 'the last word'], WITH = ['something new from that memory', 'words it resembles', 'words spelled like it', 'what it usually goes with'];
-const saying = m => m.edit === 1 ? `Drop ${FROM[m.from]}` : m.edit === 0 ? `Swap ${FROM[m.from]} for ${WITH[m.to]}` : `Keep ${FROM[m.from]}, and add ${WITH[m.to]}`;
+const saying = m => m.edit === 3 ? 'Set that memory aside and look again' : m.edit === 1 ? `Drop ${FROM[m.from]}` : m.edit === 0 ? `Swap ${FROM[m.from]} for ${WITH[m.to]}` : `Keep ${FROM[m.from]}, and add ${WITH[m.to]}`;
 const born = m => `<li><b>${saying(m)}</b><span>Day ${m.day + 1}, puzzling over “${esc(m.when)}?”</span></li>`;
 function moves(list) { $('moves').innerHTML = list.length ? list.slice().sort((p, q) => p.day - q.day).map(born).join('') : '<li><b>None yet</b><span>It starts with no idea how to think a problem through.</span></li>'; }
 $('nf').textContent = (Curriculum.facts.length + Curriculum.talk.length + 2).toLocaleString('en');
 
 /* ---------- saving (this browser only) and waking up ---------- */
 const store = (mode, f) => new Promise((ok, no) => { const q = indexedDB.open('lofi-brain', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onerror = no; q.onsuccess = () => { const t = q.result.transaction('b', mode), r = f(t.objectStore('b')); t.oncomplete = () => { ok(r.result); q.result.close(); }; t.onerror = no; }; });
-let kt; function keep() { clearTimeout(kt); kt = setTimeout(async () => { if (!ready || flat || job) { if (ready) keep(); return; } try { await store('readwrite', s => s.put({ v: 3, bytes: brain.save(), mine }, 'me')); } catch {} }, 1500); }
+let kt, dirty = false; const put = async () => { dirty = false; try { await store('readwrite', s => s.put({ v: 4, bytes: brain.save(), mine, life }, 'me')); } catch {} };
+function keep() { dirty = true; clearTimeout(kt); kt = setTimeout(() => { if (!ready || flat || job) { if (ready) keep(); return; } put(); }, 5000); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && dirty && ready && !flat && !job) put(); });
 async function unzip(b64) { const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+const SIZE = 8e6;                                   // roughly how big the brain file is
 bars(null); requestAnimationFrame(frame);
 (async () => {
   let saved = null; try { saved = await Promise.race([store('readonly', s => s.get('me')), new Promise(r => setTimeout(r, 2500))]); } catch {}
-  try { shipped = (await (await fetch('lobe.json')).json())[0]; } catch {}
+  try {
+    const f = await fetch('lobe.json'), all = SIZE, rd = f.body.getReader(), got = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; got.push(value); n += value.length; $('phase').textContent = `Waking up… ${Math.min(99, n / all * 100 | 0)}%`; }
+    shipped = JSON.parse(await new Blob(got).text())[0];
+  } catch {}
   let came = false;
-  if (saved && saved.v === 3) try { brain = Brain.load(saved.bytes); mine = saved.mine; came = true; } catch {}
-  if (!came && shipped) try { brain = Brain.load(await unzip(shipped.gz)); came = true; } catch {}
+  if (saved && saved.v === 4) try { brain = Brain.load(saved.bytes); mine = saved.mine; life = saved.life; came = true; } catch {}
+  if (!came && shipped) try { brain = Brain.load(await unzip(shipped.gz)); life = shipped.life; came = true; } catch {}
   let carried = [];
-  if (came && saved && saved.v < 3) try {       // a brain from the first version: teach this one whatever it had been told
+  if (came && saved && saved.v < 4) try {       // a brain from an earlier version: teach this one whatever it had been told
     await store('readwrite', s => s.put(saved, 'me-v' + saved.v));
     const have = new Set([...Curriculum.facts, ...Curriculum.stock, ...Curriculum.talk.map(t => t[1]), 'i am happy today', 'i am a bit sad', 'i am tired and slow']);
-    carried = [...new Set(oldFacts(saved.bytes))].filter(s => !have.has(s)).slice(-150);
+    carried = [...new Set(oldFacts(saved.bytes))].filter(s => !have.has(s)).slice(-300);
     for (const s of carried) { const ids = Brain.finish(brain.hear(s.split(' '), { eta: 0.08, bond: 0.1, strict: true })); Brain.finish(brain.encode(ids.filter(x => x > 2), { tag: 1.3 })); }
     if (carried.length) Brain.finish(brain.sleep(40 + carried.length * 4)); brain.settle();
   } catch {}
   ready = true; if (carried.length) { const li = entry('This brain was upgraded.'); li.querySelector('.a').textContent = `kept ${carried.length} ${carried.length === 1 ? 'fact' : 'facts'} you taught it`; li.querySelector('.w').textContent = carried.slice(-3).map(s => '“' + s + '”').join(', '); keep(); }
-  bars(mine || (shipped && shipped.curve)); moves(brain.moves.filter(Boolean));
+  dayText(); bars(mine || (shipped && shipped.curve)); moves(brain.moves.filter(Boolean));
   if (!came) { raise(); return; }       // could not unpack it: raise one here instead
   sayBox('hello'); look($('wq').value); blink = []; guess();
 })();

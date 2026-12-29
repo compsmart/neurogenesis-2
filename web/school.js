@@ -17,6 +17,7 @@ function* ask(b, q, o = {}) {                     // hear a question, remember, 
   let mem = yield* b.recall(ids, { ask: true, phrase: true }); if (mem && !mem.words.length) mem = null;
   const first = mem, p = yield* b.ponder(ids, mem, o.explore || 0); mem = p.mem;
   b.sleepy = 0;
+  if (o.note) yield* b.noteQuestion(ids);
   return { ...p, act: Brain.ACTIONS[p.a], first, ids, pairs: b.qpairs, words: mem ? mem.words.map(w => b.words[w]) : [] };
 }
 const all = [...C.facts, ...C.talk.map(t => t[1])];
@@ -99,6 +100,6 @@ function* raise(b, o = {}) {
   b.lastQ = null; b.trial = null; b.hold = [];
   return score;
 }
-const S = { source, correct, raise, tell, exchange, ask, exam, split, right };
+const S = { sound, telling, mix, insight, source, correct, raise, tell, exchange, ask, exam, split, right };
 if (typeof module !== 'undefined' && module.exports) module.exports = S; else root.School = S;
 })(typeof self !== 'undefined' ? self : globalThis);
