@@ -8,3 +8,9 @@ module.exports.SHAPES = {
   'taller than, taller than': { items: N.slice(0, 8).map((a, i) => { const b = N[(i + 3) % 8], c = N[(i + 6) % 8], up = i % 2; return [[`${a} is taller than ${b}`, `${b} is taller than ${c}`], up ? `is ${a} taller than ${c}` : `is ${c} taller than ${a}`, up ? /^yes/ : /^no/]; }) },
   'traps': { items: [[['gorbo has a cat', 'the cat eats fish'], 'what does gorbo eat', no], [['milva likes plums', 'a plum is purple'], 'what color is milva', no], [['harlo has a rabbit', 'the rabbit lives in the burrow'], 'where does harlo live', no], [['wexa likes honey', 'honey comes from bees'], 'where does wexa come from', no]] },
 };
+const idk = /do not know/;
+module.exports.TALK = [
+  [['my name is sam', null], ['i have a dog', null], ['my dog is called biscuit', null], ['biscuit likes cheese', null], ['what is my name?', /sam/], ['what does my dog like?', /cheese/], ['what does he like?', /cheese/], ['what is my dog called?', /biscuit/], ['why?', /told me/], ['tell me more', /dog|biscuit/], ['what did i just say?', /tell/], ['what were we talking about?', /dog|biscuit/]],
+  [['biscuit is a dog', null], ['can biscuit fly?', /^no/], ['why?', /because.*dog/], ['does biscuit have wheels?', no], ['biscuit is in the kitchen', null], ['where is biscuit?', /kitchen/], ['biscuit is now in the garden', null], ['where is he?', /garden/], ['how do you know that?', /told me/]],
+  [['the moon is made of cheese', null], ['what is the moon made of?', /cheese/], ['what color is the cat?', /grey/], ['is a dog an animal?', /^yes/], ['what is two and two?', /four/], ['what is the capital of spain?', /madrid|do not know/], ['tell me about the otter', /mammal|river|fish/], ['what does it eat?', /fish/], ['what about the lion?', /meat/]],
+];

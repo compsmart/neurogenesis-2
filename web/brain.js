@@ -18,13 +18,17 @@
      str  striatum            go / no-go cells that pick what kind of answer to give
      amy  amygdala            joy, fear and tiredness cells
      mod  brainstem           dopamine, acetylcholine and noradrenaline cells
-     ang  angular gyrus       this kind of thing + the last two words: what is usually said next about its kind */
+     ang  angular gyrus       this kind of thing + the last two words: what is usually said next about its kind
+     prp  perirhinal cortex   property cells: "eats fish", "is red". A thing is known by the ones it lights up
+     eye  ventral stream      what the attended thing looks like: outline, hue, and where it is
+     mot  motor cortex        things the body can do                                              */
 (function (root) {
 'use strict';
 
 const W = 900, SLOTS = 44;                       // word groups it is born with; rows of the evidence wiring that are not words
 const ANG = 12000, SENSE = 24;                   // angular gyrus; how many concept cells stand for what is being talked about
 const BUD = 6;                                   // newborn cells per run of words
+const GLUE = /^(a|an|the|my|your|and|not|now|very|i|you|we|it|is|are|am|do|does|did|can|in|on|of|to|with|for)$/;     // words that hold sentences together
 const TIRED = 10;                                // most thinking steps in one go
 const SELF = 0, END = 1, OTHER = 2;              // "I start talking", "stop", "someone else starts talking"
 const H = 12000, HUB = 3000, KHUB = 200;         // memory cells; shared concept cells; how many of those one word lights
@@ -40,17 +44,20 @@ const REGIONS = [
   ['bro', W * 3, 675,  8, 1.0 ],
   ['hip',     H, 3000, 40, 4.0 ],
   ['acc',   800, 200,  5, 4.5 ],
-  ['str',   696, 174, 10, 1.0 ],
+  ['str',   960, 240, 10, 1.0 ],
   ['amy',    90,  22, 15, 1.0 ],
   ['mod',   540,   0, 10, 0.5 ],
   ['ang',  ANG, 3000, 5, 1.0 ],
+  ['prp',  6000, 1500, 10, 1.0 ],
+  ['eye',   112,  28, 10, 1.0 ],
+  ['mot',    96,  24, 10, 1.0 ],
 ];
 const ACTIONS = ['tell', 'yes', 'no', 'dunno', 'story', 'try'];      // 'try' = improvise a mental move; moves it invents get cells of their own after these
-const MOVES = 10, FROM = 16, TO = 21, EDIT = 25, POOLS = 29;             // room for invented moves, then the three improvising loops
+const MOVES = 10, FROM = 16, TO = 21, EDIT = 25, LINK = 29, SOCIAL = 30, POOLS = 40;             // room for invented moves, then the three improvising loops, then abilities that mature last
 /* The only thinking equipment it is born with. A mental move is one from each row. None is marked as useful. */
 const MUSCLES = {
   from: ['the word the memory is about', 'the word the memory leaves unexplained', 'the strangest word', 'the rarest word', 'the last word'],
-  to: ['something new from that memory', 'words it resembles', 'words spelled like it', 'what it usually goes with'],
+  to: ['something new from that memory', 'words it resembles', 'words spelled like it', 'what it usually goes with', 'whatever links it to the word left unexplained'],     // the last one matures late too
   edit: ['swap it for', 'drop it', 'keep it and add', 'set that memory aside and look again'],     // the last one matures late, like self-control does
 };
 
@@ -117,6 +124,12 @@ class Brain {
       T('go', 'acc', 'str'),       // evidence -> action (dopamine-trained)
       T('feel', 'con', 'amy'),     // word -> feeling
       T('query', 'con', 'hip'),    // word -> questions it has heard about that
+      T('bid', 'con', 'str'),      // word -> what this remark is asking for (repeat, explain, go on ...)
+      T('own', 'con', 'prp'),      // thing -> its properties
+      T('whose', 'prp', 'con'),    // property -> the things that have it
+      T('see', 'con', 'eye'),      // word -> what that looks like
+      T('will', 'con', 'mot'),      // word -> what to do with the body
+      T('reach', 'eye', 'mot'),    // where it is -> which way to step
       T('gist', 'ang', 'bro'),     // kind of thing talked about, and the words so far -> next word
     ];
     this.go.quick(); this.gist.on = false;
@@ -124,6 +137,7 @@ class Brain {
     const wire = mulberry(1234), pick = (n, k) => { const a = new Uint16Array(W * k); for (let i = 0; i < a.length; i++) a[i] = wire.next() * n; return a; };
     this.S = [pick(5000, 225), pick(5000, 225)]; this.C = [pick(4000, 459), pick(4000, 459), pick(4000, 459)];
     this.A = new Uint16Array(W * 290); for (let w = 0; w < W; w++) { const set = new Set(); while (set.size < 290) set.add(wire.next() * 800 | 0); this.A.set([...set], w * 290); }
+    const late = mulberry(77001); this.B = new Uint16Array(16 * 290); for (let w = 0; w < 16; w++) { const set = new Set(); while (set.size < 290) set.add(late.next() * 800 | 0); this.B.set([...set], w * 290); }
     this.born = { seq: new Map(), cer: new Map() };          // cells grown later: the exact run of words each group was born to
     this.X = [0, 1, 2, 3].map(() => pick(HUB, 48));           // context wiring: word just before, just after, further before, further after
     this.W = W; this.H = H; this.growth = true; this.free = H; this.sprouted = { words: 0, hip: 0, seq: 0, cer: 0 }; this.room = { seq: 0, cer: 0 }; this.wonder = false; this.grown = false; this.asked = new Set(); this.frames = new Map(); this.shock = this.shocks = 0;
@@ -134,9 +148,11 @@ class Brain {
     this.traffic = 0;                            // synaptic signals sent, for the efficiency readout
     this.held = new Float32Array(W); this.alt = new Float32Array(W); this.brT = new Int32Array(H); this.brN = new Uint8Array(H); this.ap = new Float32Array(H); this.apEp = new Int32Array(H).fill(-1); this.eff = new Float32Array(H);
     this.second = new Float32Array(W);           // ... or come second in one
+    this.ties = new Map(); this.read_ = new Map(); this.link_ = null; this.deep = false;     // which kinds of link have led somewhere, by experience
     this.moves = []; this.tries = new Map();     // thinking moves it has invented, and combinations it has been playing with
     this.diary = [];                             // today's choices and their outcomes
     this.first = new Float32Array(W);            // how often each word has opened a question
+    this.origin = new Uint8Array(H);         // who a memory came from: 0 lessons, 1 you, 2 worked out alone, 3 seen
     this.tag = new Float32Array(H);          // "replay me tonight" tag on memory index cells
     this.used = new Int32Array(H);           // when a memory cell was last recruited (0 = still free)
     this.mute = new Int32Array(H);           // after-hyperpolarisation: just-used memories stay quiet for a while
@@ -147,7 +163,7 @@ class Brain {
     this.mood = 0.25; this.sleepy = 0; this.noise = 0.05;
     this.clock = 0; this.memories = 0; this.lastQ = null; this.trial = null;
     this.phase = 'rest';
-    this.P = { prudence: 5, kindred: 0.3, kind: 1, crowdVoice: 0.3, calm: 0.4, alarm: 1.4, stun: 0.5, packed: 4, effort: 0.9, urge: 0.3, tie: 2, assoc: 0.08, hint: 6, kin: 8.12, said: 0.069, xs: 1.294, fix: 0.243, pcue: 0.346, xp: 3.564, xw: 0.287, len: 0.336, reply: 2, prime: 4, spread: 2, second: 0, far: 0.5, slow: 0.092, near: 9, boost: 1.341, thr: 2.268, rx: 0, topic: 3.147, lit: 400, mood: 0.15, retort: 5, first: 0.499, share: 0.591, lean: 20.325 };
+    this.P = { recent: 0.5, prudence: 5, kindred: 0.3, kind: 1, crowdVoice: 0.3, calm: 0.4, alarm: 1.4, stun: 0.5, packed: 4, effort: 0.9, urge: 0.3, tie: 2, assoc: 0.08, hint: 6, kin: 8.12, said: 0.069, xs: 1.294, fix: 0.243, pcue: 0.346, xp: 3.564, xw: 0.287, len: 0.336, reply: 2, prime: 4, spread: 2, second: 0, far: 0.5, slow: 0.092, near: 9, boost: 1.341, thr: 2.268, rx: 0, topic: 3.147, lit: 400, mood: 0.15, retort: 5, first: 0.499, share: 0.591, lean: 20.325 };
   }
 
   /* ---------- the physics: one millisecond ---------- */
@@ -204,7 +220,7 @@ class Brain {
     const thr = r.thr; let cand = null, V = r.V;
     if (r.gain) {                                // basal charge x apical gain
       const G = this.eff; r.touched = [...new Set(r.touched)];
-      for (const c of r.touched) { const d = this.t - r.tl[c]; G[c] = r.ep[c] === r.epoch ? V[c] * (d < 256 ? r.dec[d] : 0) * (1 + this.P.boost * Math.sqrt(this.apEp[c] === r.epoch ? this.ap[c] : 0)) : 0; }
+      for (const c of r.touched) { const d = this.t - r.tl[c]; G[c] = r.ep[c] === r.epoch ? V[c] * (d < 256 ? r.dec[d] : 0) * (1 + this.P.boost * Math.sqrt(this.apEp[c] === r.epoch ? this.ap[c] : 0)) * (this.deep ? 1 + this.P.recent * Math.exp((this.used[c] - this.clock) / 260) : 1) : 0; }
       V = G;
     }
     for (const c of r.touched) if (V[c] >= thr && this.t - r.last[c] >= 2) (cand || (cand = [])).push(c);
@@ -274,6 +290,7 @@ class Brain {
       this.mod('noradrenaline', 24);
       this.burst('wer', this.group('wer', won));
       for (const [c, v] of L) for (const j of this.group('wer', won)) this.read.grow(c, j, v / sum * (0.997 + 0.006 * this.rng.next()));
+      if (this.deep && s.endsWith('ies')) this.link(this.id.get(s.slice(0, -3) + 'y'), won); if (this.deep && s.endsWith('y')) this.link(this.id.get(s.slice(0, -1) + 'ies'), won);
       for (const suf of ['s', 'es', 'ing', 'y', 'er']) {
         if (s.endsWith(suf)) this.link(this.id.get(s.slice(0, -suf.length)), won);
         this.link(this.id.get(s + suf), won);
@@ -305,7 +322,7 @@ class Brain {
   }
   moreMemory(add) {                              // hippocampal neurogenesis: fresh cells for new memories
     const n = this.H + add, big = (a, fill) => { const b = new a.constructor(n); if (fill) b.fill(fill); b.set(a); return b; }; this.H = n; this.resize('hip', n);
-    for (const k of ['brT', 'brN', 'ap', 'eff', 'tag', 'used', 'mute']) this[k] = big(this[k]); this.apEp = big(this.apEp, -1); this.free += add; this.sprouted.hip += add;
+    for (const k of ['brT', 'brN', 'ap', 'eff', 'tag', 'used', 'mute', 'origin']) this[k] = big(this[k]); this.apEp = big(this.apEp, -1); this.free += add; this.sprouted.hip += add;
   }
   spare() {                                      // every word group is taken: give up the least used one that no memory needs
     let b = 3, m = 1e9; for (let w = 3; w < this.words.length; w++) if (!this.cue.n[w * 3] && !this.said.n[w * 3] && this.heard[w] < m) { m = this.heard[w]; b = w; }
@@ -366,6 +383,7 @@ class Brain {
     }
   }
   adolescence() { this.link(this.id.get('has'), this.id.get('have')); this.grown = this.wonder = this.gist.on = true; }                  // the late-maturing parts come on line
+  maturity() { if (!this.grown) this.adolescence(); this.deep = true; }
   /* how surprising was this word? 0 = fully expected, 1 = never crossed its mind */
   surprise(w) { let p = 0, all = 0.1; this.voices((x, v) => { all += v; if (x === w) p += v; }); return 1 - p / all; }
   /* everything the next-word synapses are saying right now. Cells born to this very run of words speak louder than ones that share it */
@@ -500,9 +518,9 @@ class Brain {
     if (o.ctx) for (const w of new Set(o.ctx)) if (w >= 0) for (const i of this.group('con', w)) for (const b of index) this.said.add(i, b, (o.bondTo || 0.75) * fan / 3, 30);
     if (o.ctxPairs) { const s = this.runCells(o.ctx); for (const c of s) for (const b of index) this.retort.add(c, b, 1 / Math.max(3, s.length), 1); }
     if (o.mood !== undefined) for (let i = 0; i < 30; i++) for (const b of index) this.mcue.add(o.mood * 30 + i, b, 0.03, 1);
-    for (const c of index) this.tag[c] = o.tag || 1;
+    for (const c of index) { this.tag[c] = o.tag || 1; this.origin[c] = o.from || 0; }
     if (o.quiet) for (const c of index) this.mute[c] = this.t + o.quiet;
-    if (!o.asked) this.memories++;
+    if (!o.asked) this.memories++; if (this.deep && this.noteFacts && !o.asked) this.noteFacts(ids);      // and what it says about things becomes part of what those things are
     return { index, cells: all.length, synapses: this.synapses() - grown };
   }
   pin(index, fan) {                              // the cells for this pair of words get tied to the memory; cells of its own do it better than shared ones
@@ -639,7 +657,7 @@ class Brain {
   fan(w) { let n = this.cue.n[w * 3]; for (let j = 0; j < this.kin.n[w * 3]; j++) n = Math.max(n, this.cue.n[this.kin.to[w * 3][j]]); return n; }   // memories a word takes part in, counting live and lives as one
   weightOf(w) {                                  // how telling a word is: few memories = telling; heard all the time but in no memory = grammar
     if (w < 0) return 1;
-    const n = this.fan(w); if (this.grown && this.heard[w] > 40 && n / 4 < this.heard[w] * 0.01) return 0.1;     // heard constantly, yet in hardly any memory: it only glues sentences together
+    const n = this.fan(w); if (this.grown && this.heard[w] > 40 && n / 4 < this.heard[w] * 0.01 && !(this.deep && this.solid && this.solid(w))) return 0.1;     // heard constantly, yet in hardly any memory: it only glues sentences together
     return n ? Math.pow(1 + n / 4 / this.crowd(), -0.35) : this.heard[w] > 40 ? 0.1 : 1;
   }
   fit(ids, mem) {
@@ -655,10 +673,12 @@ class Brain {
   /* homeostasis: what counts as "many memories" keeps pace with how many there are altogether */
   crowd() { return this.growth && this.grown ? Math.max(1, (this.H - this.free) / 9000) : 1; }
   common(w) { return w > 2 && (this.cue.n[w * 3] > 84 * this.crowd() || (!this.cue.n[w * 3] && this.heard[w] > 20)); }
-  *evaluate(ids, mem, step = 0, goal = ids) {
+  *evaluate(ids, mem, step = 0, goal = ids, numb = false) {
     const f = mem ? this.fit(ids, mem) : 0, miss = mem && this.missed ? 5 : 0, lvl = !mem ? 0 : f < 0.3 ? 1 : f < 0.62 ? 2 : f < 0.86 ? 3 : 4, words = mem ? mem.words.map(w => this.words[w]) : [];
     const neg = words.some(w => /^(not|never|no)$/.test(w)) ? 1 : 0, kind = words.some((w, i) => /^an?$/.test(w) && /^(is|am|are)$/.test(words[i - 1])) ? 2 : 0;
-    const t = this.turned(ids), order = mem && t && !mem.words.some((w, i) => w === t[0] && mem.words[i + 1] === t[1]) ? 4 : 0;
+    const t = this.turned(ids), order = mem && t && !(this.deep && !/^(is|are|am|a|an|the)$/.test(this.words[ids[ids.length - 2]])) && !mem.words.some((w, i) => w === t[0] && mem.words[i + 1] === t[1]) ? 4 : this.deep && mem && !t && this.backwards(ids, mem) ? 4 : 0;
+    // the feeling that something it knows connects the two, before it can say what
+    let felt = null; if (this.deep && miss && !numb) felt = (this.connects(ids, mem) || {}).l || null;
     const { acc } = this.R; acc.epoch++; acc.fired.length = 0; acc.touched.length = 0; this.open({});
     // prefrontal cortex still holds the question as it was first asked: does this memory bear on that?
     let aim = -1; for (const w of goal) if (w > 2 && !(this.common(w) && !this.kin.n[w * 3])) aim = w;
@@ -666,18 +686,25 @@ class Brain {
     // six kinds of evidence meet here: opening word, second word, fit, the look of the memory, how the thinking is going, and the original aim
     const second = ids.slice(1).find(w => w >= 0 && !/^(a|an|the)$/.test(this.words[w])), kindQ = /^an?$/.test(this.words[ids[ids.length - 2]] || '') ? this.id.get('a') : SELF;
     const opener = this.first[ids[0]] > 4 ? ids[0] : this.id.get('what') ?? SELF;      // an unfamiliar question word is taken as "what"
-    const sets = [opener, this.common(second) ? second : kindQ, W - 1 - lvl - miss, W - 10 - neg - kind - order - (mem && this.subject(ids, mem) >= 0 ? 0 : 8), (step === 5 ? W - 41 - (this.stranger(ids) >= 0 ? 1 : 0) : W - 28 - step - (this.stranger(ids) >= 0 ? 5 : 0)), W - 38 - bears];
+    const sets = [opener, this.common(second) ? second : kindQ, W - 1 - lvl - miss, W - 10 - neg - kind - order - (mem && this.subject(ids, mem) >= 0 ? 0 : 8), (felt ? -1 : step === 5 ? W - 41 - (this.stranger(ids) >= 0 ? 1 : 0) : W - 28 - step - (this.stranger(ids) >= 0 ? 5 : 0)), felt ? (order && !t ? -3 : -2) : this.deep && order && !t ? -4 : W - 38 - bears];
     for (const d of [0, 1]) if (sets[d] >= W - SLOTS) sets[d] += SLOTS;                          // rows below W hold the other kinds of evidence
-    sets.forEach((s, d) => { for (let k = s * 290, e = k + 290; k < e; k++) this.excite(acc, (this.A[k] + d * 131) % 800, 1); });
+    if (felt) { sets[0] = -5; sets[1] = -6; }     // when something feels connected, how the question was worded no longer matters
+    else if (this.deep) {                        // otherwise: does this memory say just what was asked, nothing missing and the right way round? And was it a yes-or-no question?
+      sets[4] = this.stranger(ids) >= 0 ? -11 : mem && !miss && lvl > 2 && !order && !neg ? -7 : -10;
+      if (/^(is|are|am|was|does|do|did|can|has|have)$/.test(this.words[ids[0]] || '')) { sets[0] = -8; sets[1] = -9; }
+    }
+    sets.forEach((s, d) => { const A = s < 0 ? this.B : this.A, i = s < 0 ? -s : s; for (let k = i * 290, e = k + 290; k < e; k++) this.excite(acc, (A[k] + d * 131) % 800, 1); });      // late evidence has wiring of its own
     acc.touched = [...new Set(acc.touched)]; for (const c of acc.touched) acc.last[c] = -99; this.resolve(acc);
     const cells = acc.fired.slice(); if (this.rasterOn) for (let i = 0; i < 5; i++) { this.sig('pfc', 'acc'); this.sig('hip', 'acc'); } this.step(); yield;
     // conflict: the best memory does not settle the question. That is only an urge to think; it says nothing about how
-    const vague = this.turned(ids) && ids.length <= 4 && this.words[ids[0]] === 'what' && !kind && mem && mem.words.includes(this.subject(ids, mem));
-    const urge = miss && (kind || step === 5) ? (step ? 1 : this.P.urge) : step === 0 && (miss || vague || this.stranger(ids) >= 0) ? this.P.urge : 0;
+    const vague = !(this.deep && !/^(is|are|am|a|an|the)$/.test(this.words[ids[ids.length - 2]])) && this.turned(ids) && ids.length <= 4 && this.words[ids[0]] === 'what' && !kind && mem && mem.words.includes(this.subject(ids, mem));
+    const urge = felt ? 1 : this.deep ? (miss || (step === 0 && (vague || this.stranger(ids) >= 0)) ? this.P.urge : 0) : miss && (kind || step === 5) ? (step ? 1 : this.P.urge) : step === 0 && (miss || vague || this.stranger(ids) >= 0) ? this.P.urge : 0;
     // what kind of stuck is this? (used only to judge whether a trick keeps working in the same kind of situation)
-    const kindOf = [miss ? 1 : 0, kind ? 1 : 0, order ? 1 : 0, this.stranger(ids) >= 0 ? 1 : 0, mem && this.subject(ids, mem) >= 0 ? 1 : 0].join('');
-    return { cells, fit: f, lvl, neg, miss, order, urge, kindOf };
+    const kindOf = [miss ? 1 : 0, kind ? 1 : 0, order ? 1 : 0, this.stranger(ids) >= 0 ? 1 : 0, mem && this.subject(ids, mem) >= 0 ? 1 : 0].join('') + (felt ? 'L' : '');
+    return { cells, fit: f, lvl, neg, miss, order, urge, kindOf, felt: !!felt };
   }
+  /* the question names two things in one order, the memory in the other */
+  backwards(ids, mem) { const w = ids.slice(1).filter(x => x > 2 && !this.common(x) && mem.words.includes(x)); return w.length > 1 && mem.words.indexOf(w[0]) > mem.words.indexOf(w[w.length - 1]); }
   /* "what is a lion" expects "a lion is ...": the order a statement would have */
   turned(ids) { const is = ids.length > 2 && ids[0] !== ids[1] ? ids.findIndex((w, i) => i > 0 && /^(is|are|am)$/.test(this.words[w])) : -1; return is > 0 && is < ids.length - 1 ? [ids[ids.length - 1], ids[is]] : null; }
   drives(ev) { const d = new Float32Array(POOLS); for (const c of ev.cells) for (let k = 0; k < this.go.n[c]; k++) { const j = this.go.to[c][k]; d[j / 24 | 0] += this.go.w[c][k] * (j % 24 < 12 ? 1 : -1) / 12; } return d; }
@@ -690,34 +717,78 @@ class Brain {
     for (let b = 0; b < 8; b++) { this.step(); yield; }
     if (str.loss >= 1) for (let a = 0; a < n; a++) score[a] = this.rng.next();
     else if (str.loss) for (let a = 0; a < n; a++) score[a] += (this.rng.next() - 0.5) * str.loss * 2;
-    for (let a = 0; a < n; a++) if (not(a) || (a > 5 && !this.moves[a - 6])) score[a] = -9;
+    for (let a = 0; a < n; a++) if (not(a) || (a > 5 && !this.moves[a - 6]) || (this.deep && a > 4 && !ev.urge)) score[a] = -9;      // nothing left open, nothing to think about
     let a = score.indexOf(Math.max(...score));
-    if (explore && this.rng.next() < explore * 0.3) { const g = a; do a = this.rng.next() * n | 0; while (not(a) || (a > 5 && !this.moves[a - 6])); ev.wild = a !== g; }   // while learning, sometimes just try something
+    if (explore && this.rng.next() < explore * 0.3) { const g = a; do a = this.rng.next() * n | 0; while (not(a) || (a > 5 && !this.moves[a - 6]) || (this.deep && a > 4 && !ev.urge)); ev.wild = a !== g; }   // while learning, sometimes just try something
     for (let i = 0; i < 12; i++) this.fire(str, a * 24 + i);
     this.step(); yield;
     return a;
   }
+  loops(m) { return [m.from >= 0 ? FROM + m.from : -1, m.to === 4 ? LINK : m.to >= 0 ? TO + m.to : -1, EDIT + m.edit].filter(p => p >= 0); }
   improvise(ev, bold) {                          // three small loops each pick a part; boldness is how often they pick at random
     const known = [...this.tries].filter(([k, t]) => k.endsWith(ev.kindOf) && t.w > 0.9);
     if (known.length && this.rng.next() < bold * 0.7) { let best = null, v = -1; for (const [k, t] of known) { const x = (t.w + 1) / (t.n + 2) + 0.3 * this.rng.next(); if (x > v) { v = x; best = k; } } const [f, t, e] = best.split(',').map(Number); return { from: f, to: t, edit: e }; }   // what worked last time it was stuck like this
-    const all = this.drives(ev), pick = (o, n) => { if (this.rng.next() < bold) return this.rng.next() * n | 0; let b = 0, m = -9; for (let i = 0; i < n; i++) { const v = all[o + i] + 0.15 * this.rng.next(); if (v > m) { m = v; b = i; } } return b; };
-    const m = { from: pick(FROM, 5), to: pick(TO, 4), edit: pick(EDIT, this.grown ? 4 : 3) }; if (m.edit === 1 || m.edit === 3) m.to = -1; if (m.edit === 3) m.from = -1;
-    for (const p of [m.from >= 0 ? FROM + m.from : -1, m.to >= 0 ? TO + m.to : -1, EDIT + m.edit]) if (p >= 0) for (let i = 0; i < 12; i++) this.fire(this.R.str, p * 24 + i);
+    const all = this.drives(ev), pick = (o, n) => { if (this.rng.next() < bold) return this.rng.next() * n | 0; let b = 0, m = -9; for (let i = 0; i < n; i++) { const v = all[o === TO && i === 4 ? LINK : o + i] + 0.15 * this.rng.next(); if (v > m) { m = v; b = i; } } return b; };
+    const m = { from: pick(FROM, 5), to: pick(TO, this.deep ? 5 : 4), edit: pick(EDIT, this.grown ? 4 : 3) }; if (m.edit === 1 || m.edit === 3) m.to = -1; if (m.edit === 3) m.from = -1;
+    for (const p of this.loops(m)) for (let i = 0; i < 12; i++) this.fire(this.R.str, p * 24 + i);
     return m;
   }
 
   /* ---------- thinking: ask the question again with one word swapped ---------- */
   subject(ids, mem) {                            // the most telling word of the question (that this memory is about)
-    let best = -1, n = 1e9; ids.forEach((w, i) => { if (w > 2 && i > 0 && (!mem || mem.words.includes(w)) && !this.common(w)) { const c = this.cue.n[w * 3] || 1e6; if (c < n || (c === n && best < 0)) { n = c; best = w; } } }); return best;
+    let best = -1, n = 1e9; ids.forEach((w, i) => { if (w > 2 && i > 0 && !(this.deep && GLUE.test(this.words[w])) && (!mem || mem.words.includes(w)) && !this.common(w)) { const c = this.cue.n[w * 3] || 1e6; if (c < n || (c === n && best < 0)) { n = c; best = w; } } }); return best;
   }
   attend(kind, ids, mem) {
     if (kind === 0) return mem ? this.subject(ids, mem) : -1;
     if (kind === 2) return this.stranger(ids);
     if (kind === 3) return this.subject(ids, null);
     if (kind === 4) return ids[ids.length - 1];
+    if (this.deep) return this.unexplained(ids, mem);
     let best = -1, x = 0.17; if (mem) ids.forEach((w, i) => { if (i === 0 || w < 3 || mem.words.includes(w) || !this.cue.n[w * 3]) return; const v = this.weightOf(w); if (v > x) { x = v; best = w; } }); return best;
   }
+  /* the most telling word of the question that this memory says nothing about */
+  unexplained(ids, mem, not = -1) { let best = -1, x = 0.17; ids.forEach((w, i) => { if (i === 0 || w < 3 || w === not || GLUE.test(this.words[w]) || !this.fan(w) || (this.common(w) && !this.kin.n[w * 3]) || (mem && (mem.words.includes(w) || mem.words.some(y => this.akin(y, w))))) return; const v = this.weightOf(w); if (v > x) { x = v; best = w; } }); return best; }
+  /* what a memory says, read off its synapses. Remembered, since a memory's cells do not change */
+  engram(c) { let m = this.read_.get(c); if (m && m.at === this.used[c]) return m; const t = this.trace(c); m = { at: this.used[c], ids: t.words.split(' ').map(w => this.id.get(w)).filter(x => x > 2), index: t.index }; for (const i of t.index) this.read_.set(i, m); return m; }
+  /* the run of words that ties one thing to another inside a memory: "is a", "lives in", "is called" ... */
+  tie(m, a, b) { const i = m.ids.indexOf(a), j = m.ids.indexOf(b), back = j < i; return (back ? '<' : '') + m.ids.slice(Math.min(i, j) + 1, Math.max(i, j)).filter(w => !/^(the|my|your|now|very|also)$/.test(this.words[w])).map(w => this.words[w] === 'an' ? this.id.get('a') : w).join('_'); }
+  trust(tie, asked) { const t = this.ties.get(tie + '|' + asked) ?? this.ties.get(tie) ?? (tie[0] === '<' ? 0.42 : 0.6); return t; }      // arguing backwards starts out less trusted
+  /* when a line of thought fails, the link it was least sure of takes the blame; when it works, all of them get credit */
+  blame(links, r, lr) { if (!links.length) return; if (r) return links.forEach(l => this.judge(l, r, lr)); this.judge(links.slice().sort((a, b) => this.trust(a.tie, a.asked) - this.trust(b.tie, b.asked))[0], 0, lr); }
+  judge(l, r, lr) { for (const k of [l.tie, l.tie + '|' + l.asked]) { const v = this.ties.get(k) ?? (k[0] === '<' ? 0.42 : 0.6); this.ties.set(k, +(v + Math.min(0.5, lr * (k === l.tie ? 0.4 : 1) * (r ? 1 : 1.6)) * (r - v)).toFixed(4)); } }
+  /* does anything connect the thing this memory is about with what is still unexplained? If not, start from what the question named first */
+  connects(ids, mem) {
+    const w = this.subject(ids, mem), to = this.unexplained(ids, mem, w); if (w >= 0 && to >= 0) { const l = this.bridge(w, to, ids); if (l) return { from: w, l }; }
+    const c = ids.filter((x, i) => i && x > 2 && !GLUE.test(this.words[x]) && !this.common(x) && this.cue.n[x * 3]); if (c.length > 1 && c[0] !== w) { const l = this.bridge(c[0], c[c.length - 1], ids); if (l) return { from: c[0], l }; } return null;
+  }
+  /* activity spreads outward from one word, memory by memory, until it meets the memories of another word.
+     It does not matter what kind of link it is. Links that have misled it before carry less */
+  bridge(from, to, ids) {
+    const goal = new Set(); const mark = w => { for (const T of [this.cue]) for (let k = 0; k < T.n[w * 3]; k++) goal.add(T.to[w * 3][k]); };
+    mark(to); for (let j = 0; j < this.kin.n[to * 3]; j++) mark(this.kin.to[to * 3][j] / 3 | 0);
+    // one memory may already hold both: then there is nothing to connect, only something to recall
+    for (let k = 0, T = this.cue; k < T.n[from * 3]; k++) { const c = T.to[from * 3][k]; if (goal.has(c) && !(this.mute[c] > this.t)) { const m = this.engram(c); if (m.ids.length && ids.filter(w => w > 2 && w !== from && !this.common(w) && this.weightOf(w) > 0.35).every(w => m.ids.includes(w) || m.ids.some(y => this.akin(y, w)))) return { w: from, p: 1, tie: '', asked: to, mem: m, direct: true }; } }
+    let edge = [{ w: from, p: 1, first: null }], seen = new Set([from, to]), done = new Set(), looked = 0;
+    for (let d = 0; d < 5 && edge.length; d++) {
+      const next = new Map(); let best = null;
+      for (const e of edge) for (let k = 0, T = this.cue, n = Math.min(T.n[e.w * 3], 400); k < n && looked < 600; k++) {
+        const c = T.to[e.w * 3][k]; if (done.has(c) || (d === 0 && this.mute[c] > this.t)) continue; const m = this.engram(c); m.index.forEach(x => done.add(x)); looked++; this.traffic += m.ids.length;
+        if (!m.ids.includes(e.w)) continue;
+        for (const x of new Set(m.ids)) {
+          if (seen.has(x) || ids.includes(x) || GLUE.test(this.words[x]) || this.common(x) || this.weightOf(x) < 0.35) continue;
+          const tie = this.tie(m, e.w, x), p = e.p * this.trust(tie, to) * (0.6 + 0.4 * this.weightOf(x)); if (p < (d ? 0.22 : 0.3)) continue;
+          const step = { w: x, p, first: e.first || { w: x, tie, asked: to, mem: m } }; let meets = false; for (let q = 0, C = this.cue; q < C.n[x * 3] && !meets; q++) if (goal.has(C.to[x * 3][q]) && !m.index.includes(C.to[x * 3][q])) meets = true;
+          if (meets) { if (!best || p > best.p) best = step; } else if (!next.has(x) || next.get(x).p < p) next.set(x, step);
+        }
+      }
+      if (best) return best.first; for (const x of next.keys()) seen.add(x); edge = [...next.values()].sort((a, b) => b.p - a.p).slice(0, 24);
+    }
+    return null;
+  }
   *fetch(kind, w, ids, mem) {
+    if (kind === 4) {
+      this.R.con.epoch++; const l = this.felt_ || (() => { const to = this.unexplained(ids, mem, w); return to < 0 ? null : this.bridge(w, to, ids); })(); if (!l) return []; this.burst('con', this.group('con', w)); this.burst('con', this.group('con', l.asked)); this.step(); yield; this.link_ = l; for (let i = 0; i < 6; i++) { if (this.rasterOn) { this.sig('con', 'hip'); this.sig('hip', 'con'); } this.step(); yield; } return l ? [[l.w, 1]] : [];
+    }
     if (kind === 0) { let key = -1, n = 1e9; if (mem) for (const x of mem.words) if (!ids.includes(x) && !this.common(x) && this.cue.n[x * 3] < n) { n = this.cue.n[x * 3]; key = x; } return key < 0 ? [] : [[key, 1]]; }
     if (kind === 1) { const near = (yield* this.resembles(w, ids, this.P.near | 0)).filter(x => x[1] > 0.3); return near.map(x => [x[0], x[1] / near[0][1]]); }
     if (kind === 2) { const o = new Set(); for (let k = 0; k < this.kin.n[w * 3]; k++) o.add(this.kin.to[w * 3][k] / 3 | 0); return [...o].filter(x => !ids.includes(x)).map(x => [x, 1]); }
@@ -728,9 +799,11 @@ class Brain {
   *carryOut(m, ids, mem, been = []) {
     this.phase = 'thinking';
     if (m.edit === 3) { if (!mem) return null; this.rest(mem); const next = yield* this.recall(ids, { ask: true }); this.phase = 'deciding'; return next && next.words.length ? { mem: next, q: ids, key: -1, from: -1, m, before: mem } : null; }
-    const w = this.attend(m.from, ids, mem); if (w === undefined || w < 0) return null;
-    const got = m.edit === 1 ? [] : (yield* this.fetch(m.to, w, ids, mem)).filter(x => !been.includes(x[0]));   // no going back over the same ground if (m.edit !== 1 && !got.length) return null;
-    const make = x => m.edit === 0 ? ids.map(y => y === w ? x : y) : m.edit === 1 ? ids.filter((y, i) => y !== w || i === 0) : [...ids, x];
+    const w0 = this.attend(m.from, ids, mem); if (w0 === undefined || w0 < 0) return null; this.link_ = this.felt_ = null;
+    let w = w0; if (m.to === 4 && m.edit === 0 && this.deep) { const f = this.connects(ids, mem), l = f && f.l; if (f) { w = f.from; this.felt_ = l; } if (l && l.direct) { const first = yield* this.complete(l.mem.index); this.phase = 'deciding'; return { mem: { index: this.indexFull, first, words: l.mem.ids, ms: 3 }, q: ids, key: -1, from: -1, m: { from: -1, to: -1, edit: 3 }, before: mem }; } }
+    const got = m.edit === 1 ? [] : (yield* this.fetch(m.to, w, ids, mem)).filter(x => !been.includes(x[0]));   // no going back over the same ground
+    if (this.deep && m.edit !== 1 && !got.length) return null; const link = this.link_;
+    const make = x => m.edit === 0 ? ids.map(y => y === w ? x : y).filter((y, i) => !(this.deep && ids[i + 1] === w && /^(my|your)$/.test(this.words[y]))) : m.edit === 1 ? ids.filter((y, i) => y !== w || i === 0) : [...ids, x];
     const q = make(got.length ? got[0][0] : -1), keep = [this.hold, this.qpairs]; if (q.length < 2) return null;
     if (m.to === 0) this.rest(mem);              // that memory has been used
     this.hold = [...new Set([...q.filter(x => x > 2), ...got.map(x => x[0])])]; this.qpairs = q.map((x, i) => x < 0 ? [] : this.pairCells(x, i ? Math.max(0, q[i - 1]) : OTHER)); const t = this.turned(q); if (t && t[0] > 2) this.qpairs.push(this.pairCells(t[1], t[0]));
@@ -739,19 +812,25 @@ class Brain {
     [this.hold, this.qpairs] = keep; this.phase = 'deciding';
     if (!next || !next.words.length) return null;
     const hit = got.find(x => next.words.includes(x[0])); if (got.length && !hit) return null;
-    return { mem: next, q: got.length ? make(hit[0]) : q, key: hit ? hit[0] : -1, from: w, m, before: mem };
+    return { mem: next, q: got.length ? make(hit[0]) : q, key: hit ? hit[0] : -1, from: w, m, link, before: link ? { words: link.mem.ids, index: link.mem.index, first: null } : mem };
   }
   *ponder(ids, mem, explore = 0, o = {}) {        // keeps going until something settles the question, nothing more turns up, or it tires
-    const trail = [], chain = []; let q = ids, step = 0, state = 0, ev, a;
+    const trail = [], chain = [], been = new Set(); let q = ids, step = 0, state = 0, ev, a;
     for (;;) {
       ev = yield* this.evaluate(q, mem, state, ids);
+      if (ev.felt && step < (o.tired || TIRED) && !(step === 0 && o.force)) {         // two things feel connected, and the next thought is whatever connects them. That needs no deciding
+        const m = { from: 0, to: 4, edit: 0 }, nx = yield* this.carryOut(m, q, mem, chain.map(c => c.from));
+        if (nx) { trail.push([ev, -1, m, nx.link]); chain.push(nx); q = nx.q; mem = nx.mem; step++; state = 1; continue; }
+        ev = yield* this.evaluate(q, mem, state, ids, true);                            // the feeling came to nothing
+      }
       a = step === 0 && o.force ? 5 : yield* this.choose(ev, explore, x => x > 4 && step >= (o.tired || TIRED));
       const m = a < 5 ? null : a === 5 ? (step === 0 && o.force) || this.improvise(ev, explore) : this.moves[a - 6];
       trail.push([ev, a, m]); if (a < 5) break;
       if (a > 5) m.used++;
       const nx = yield* this.carryOut(m, q, mem, chain.map(c => c.from));
-      if (!nx) { if (step === 0 && o.force) return { a: 3, ev, mem, trail, chain, q, stuck: true }; step = TIRED; state = 4; continue; }  // led nowhere
-      chain.push(nx); q = nx.q; mem = nx.mem; step++; state = m.edit === 3 ? 5 : 1 + m.edit;
+      const same = nx && this.deep && been.has(nx.q.join() + '|' + nx.mem.words.join()); if (nx) been.add(nx.q.join() + '|' + nx.mem.words.join());      // going round in circles gets boring
+      if (!nx || same) { if (step === 0 && o.force) return { a: 3, ev, mem, trail, chain, q, stuck: true }; step = TIRED; state = 4; continue; }  // led nowhere
+      if (nx.link) trail[trail.length - 1][3] = nx.link; chain.push(nx); q = nx.q; mem = nx.mem; step++; state = m.edit === 3 ? 5 : 1 + m.edit;
     }
     return { a, ev, mem, trail, chain, q };
   }
@@ -776,12 +855,14 @@ class Brain {
      this.moves.forEach((m, i) => { const t = m && this.tries.get(m.key); if (t && t.n >= 3 && t.w / t.n < 0.42) { gone.push(m); this.moves[i] = null; t.on.clear(); } }); for (const t of this.tries.values()) { t.n *= 0.8; t.w *= 0.8; } return gone; }
   worth(ev) { return Math.max(0, ...this.drives(ev).subarray(0, ACTIONS.length + this.moves.length).map((v, a) => a > 5 && !this.moves[a - 6] ? 0 : v)); }
   /* asleep, it also goes back over the day's choices and how they turned out */
-  rehearse(passes, lr) { const D = this.diary; for (let p = 0; p < passes; p++) for (let i = 0; i < D.length; i++) { const x = D[this.rng.next() * D.length | 0]; this.learnFrom(x[0], x[1], lr); } }
-  learnFrom(trail, r, lr) {                      // the last choice is paid by the outcome; a thinking step is paid the same, less a little effort (or by how promising it looked, if a later step was just a wild try)
+  rehearse(passes, lr) { const D = this.diary; for (let p = 0; p < passes; p++) for (let i = 0; i < D.length; i++) { const x = D[this.rng.next() * D.length | 0]; this.learnFrom(x[0], x[1], lr, null); } }
+  learnFrom(trail, r, lr, led = r) {                      // the last choice is paid by the outcome; a thinking step is paid the same, less a little effort (or by how promising it looked, if a later step was just a wild try)
+    if (led !== null) this.blame(trail.map(x => x[3]).filter(Boolean), led, lr);          // were the links themselves any good? Not the same as whether the answer came out right
     let d = 0; for (let i = trail.length - 1; i >= 0; i--) {
+      if (trail[i][1] < 0) continue;
       const [ev, a, m] = trail[i], pay = i === trail.length - 1 ? r : this.P.effort * (trail.slice(i + 1).some(x => x[0].wild) ? Math.max(r, this.worth(trail[i + 1][0])) : r);
       d = this.reward(ev, a, pay, lr);
-      if (a === 5) for (const p of [m.from >= 0 ? FROM + m.from : -1, m.to >= 0 ? TO + m.to : -1, EDIT + m.edit]) if (p >= 0) this.reward(ev, p, pay, lr);
+      if (a === 5) for (const p of this.loops(m)) this.reward(ev, p, pay, lr);
     }
     return d;
   }
@@ -925,10 +1006,10 @@ class Brain {
     const same = mem && mem.words.length === known.length && mem.words.every((w, i) => w === known[i]);
     const reply = mem && this.replies(known, mem, ask);
     const say = f => this.speak({ first: f, topic: true, onWord: o.onSay, gap: o.gap });
-    let out, kind;
+    let out, kind, steps = null;
     if (!ask && !reply) {                        // being told something
       if (same) { for (const c of mem.index) { this.tag[c] = 1; this.mute[c] = this.t + 4000; } info.known = true; }
-      else info.stored = yield* this.encode(known, { tag: (this.grown ? 1.6 : 1) + Math.abs(info.feel), quiet: 4000, ctx: before && before.lost ? before.ids : null, ctxPairs: before && before.lost ? before.pairs : null });
+      else info.stored = yield* this.encode(known, { tag: (this.grown ? 1.6 : 1) + Math.abs(info.feel), quiet: 4000, from: 1, ctx: before && before.lost ? before.ids : null, ctxPairs: before && before.lost ? before.pairs : null });
       this.hold = [...new Set(known)]; this.fresh = -1; this.qpairs = pairs;
       const near = yield* this.recall(ids); const link = near && near.words.length ? this.fit([0, ...known], near) : 0;
       if (near && near.words.length && link > 0.24 && novel < 0) { out = yield* say(near.first); kind = 'reminded'; this.rest(near); this.trial = { ids: known, pairs, mem: near, said: out.ids }; }
@@ -938,7 +1019,7 @@ class Brain {
       this.fresh = novel;
       const first = mem, p = reply ? { a: 0, mem, trail: [], chain: [] } : yield* this.ponder(ids, mem);
       let a = p.a; mem = p.mem; if (p.chain.length && a === 3) { mem = first; p.chain = []; }
-      info.fit = p.ev ? p.ev.fit : 1; info.ms = mem ? mem.ms : null; info.chain = p.chain.map(c => ({ m: c.m, from: this.words[c.from], to: this.words[c.key] }));
+      info.settled = !p.chain.some(c => c.link && c.link.tie[0] === '<' && !/^<\d+$/.test(c.link.tie)) && !p.ev || (!p.chain.some(c => c.link && c.link.tie[0] === '<' && !/^<\d+$/.test(c.link.tie)) && !p.ev.miss && p.ev.fit > 0.86 && !p.ev.order); info.fit = p.ev ? p.ev.fit : 1; info.ms = mem ? mem.ms : null; info.chain = p.chain.map(c => ({ m: c.m, from: this.words[c.from], to: this.words[c.key] }));
       kind = ACTIONS[a];
       let head = [];
       if (!mem) {                                // no memory came: let cortex try on its own
@@ -951,11 +1032,12 @@ class Brain {
         if ((a === 1 || a === 2) && this.R.bro.loss < 1) { const w = this.id.get(a === 1 ? 'yes' : 'no'); if (w) { this.burst('bro', this.group('bro', w)); yield* this.run(4); head = [w]; if (o.onSay) o.onSay(this.words[w]); } }
         const lead = [];
         for (const c of p.chain) {                 // say how it got there, one step at a time
-          if (c.m.edit === 1 || c.m.edit === 3 || c.m.to > 1) continue;            // rewording is done in its head
-          if (c.m.to === 0) lead.push((yield* say(c.before.first)).text);
+          if (c.m.edit === 1 || c.m.edit === 3 || (c.m.to > 1 && c.m.to < 4)) continue;            // rewording is done in its head
+          if (c.m.to === 0 || c.m.to === 4) lead.push((yield* say(c.before.first || (yield* this.complete(c.before.index)))).text);
           else { const ws = [c.from, this.id.get('is'), this.id.get('like'), c.key]; for (const w of ws) { this.phase = 'speaking'; this.burst('bro', this.group('bro', w)); yield* this.run(5); if (o.onSay && this.R.bro.loss < 1) o.onSay(this.words[w]); } if (this.R.bro.loss < 1) lead.push(ws.map(w => this.words[w]).join(' ')); }
           if (o.onSay) o.onSay('|');
         }
+        if (p.chain.length && a < 3) steps = p.chain.filter(c => c.link || c.m.to === 0).map(c => c.before.words.map(w => this.words[w])).concat([mem.words.map(w => this.words[w])]);
         out = yield* say(mem.first); if (lead.length) out.text = lead.concat(out.text).join('. ');
         if (head.length) out = { ...out, ids: head.concat(out.ids), text: this.words[head[0]] + ', ' + out.text };
         if (a === 4) { const parts = [out.text]; let m = mem; for (let k = 0; k < 2; k++) { this.rest(m); this.hold = [...new Set(m.words)]; this.qpairs = []; this.sayGap && this.sayGap(); m = yield* this.recall(m.words); if (!m || !m.words.length) break; if (o.onSay) o.onSay('|'); const r = yield* say(m.first); parts.push(r.text); } this.rest(m); out.text = parts.join('. '); }
@@ -965,7 +1047,7 @@ class Brain {
       this.lastQ = { ids: known, pairs, lost: a === 3 || !mem };
     }
     this.phase = 'rest'; this.open({});
-    return { ...info, text: out ? out.text : '', kind, memory: mem ? mem.words.map(w => this.words[w]).join(' ') : null };
+    return { ...info, text: out ? out.text : '', kind, memory: mem ? mem.words.map(w => this.words[w]).join(' ') : null, from: mem && mem.index && mem.index.length ? this.origin[mem.index[0]] : 0, steps, sure: !!(kind !== 'dunno' && info.settled) };
   }
   rest(m) { if (m) for (const c of m.index) this.mute[c] = this.t + 3000; }
   /* did an earlier exchange teach a reply to exactly this remark? (e.g. "hello") */
@@ -1028,9 +1110,9 @@ class Brain {
   /* ---------- save / load (weights packed to one byte each) ---------- */
   save() {
     const parts = [], u32 = a => parts.push(new Uint8Array(Uint32Array.from(a).buffer)), f32 = a => parts.push(new Uint8Array(Float32Array.from(a).buffer));
-    const head = JSON.stringify({ v: 4, grown: this.grown, asked: [...this.asked], frames: [...this.frames], W: this.W, H: this.H, sprouted: this.sprouted, room: this.room, born: { seq: [...this.born.seq].map(([k, at]) => [Math.floor(k / 65536), k % 65536, at]), cer: [...this.born.cer].map(([k, at]) => [Math.floor(k / 4294967296), Math.floor(k / 65536) % 65536, k % 65536, at]) }, moves: this.moves, words: this.words, mood: this.mood, sleepy: this.sleepy, clock: this.clock, memories: this.memories, t: this.t, rng: this.rng.s });
+    const head = JSON.stringify({ v: 5, mind: this.mind || null, grown: this.grown, deep: this.deep, facets: this.facets || null, body: this.body || null, ties: [...this.ties], wants: this.wants ? [...this.wants] : null, asked: [...this.asked], frames: [...this.frames], W: this.W, H: this.H, sprouted: this.sprouted, room: this.room, born: { seq: [...this.born.seq].map(([k, at]) => [Math.floor(k / 65536), k % 65536, at]), cer: [...this.born.cer].map(([k, at]) => [Math.floor(k / 4294967296), Math.floor(k / 65536) % 65536, k % 65536, at]) }, moves: this.moves, words: this.words, mood: this.mood, sleepy: this.sleepy, clock: this.clock, memories: this.memories, t: this.t, rng: this.rng.s });
     const hb = new TextEncoder().encode(head), pad = (4 - hb.length % 4) % 4; u32([hb.length + pad]); parts.push(hb, new Uint8Array(pad).fill(32));
-    f32(this.heard); f32(this.first); f32(this.second); f32(this.known); f32(this.age.seq); f32(this.age.cer); f32(this.age.con); f32(this.age.ang); f32(this.itch); f32(this.tag); u32(this.used);
+    f32(this.heard); f32(this.first); f32(this.second); f32(this.known); f32(this.age.seq); f32(this.age.cer); f32(this.age.con); f32(this.age.ang); f32(this.itch); if (this.deep) { const o = new Uint8Array(this.H + (4 - this.H % 4) % 4); o.set(this.origin); parts.push(o); } f32(this.tag); u32(this.used);
     for (const T of this.T) {
       let max = 1e-6; for (let i = 0; i < T.n.length; i++) for (let k = 0; k < T.n[i]; k++) max = Math.max(max, T.w[i][k]);
       const wide = T.post.n > 65535 || T.n.some(x => x > 65535), Int = wide ? Uint32Array : Uint16Array;
@@ -1045,11 +1127,11 @@ class Brain {
     const b = new Brain(7), buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length); let o = 0;
     const u32 = n => { const a = new Uint32Array(buf, o, n); o += n * 4; return a; }, f32 = n => { const a = new Float32Array(buf, o, n); o += n * 4; return a; };
     const hl = u32(1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, o, hl))); o += hl;
-    if (h.W > b.W) b.moreWords(h.W - b.W); if (h.H > b.H) b.moreMemory(h.H - b.H); if (h.born) { b.room = h.room; for (const n of ['seq', 'cer']) if (h.room[n]) { b.resize(n, b.R[n].n + h.room[n]); b.age[n] = new Float32Array(b.R[n].n); } for (const [x, y, at] of h.born.seq) b.born.seq.set(x * 65536 + y, at); for (const [x, y, z, at] of h.born.cer) b.born.cer.set((x * 65536 + y) * 65536 + z, at); } const { W, H } = b; if (h.grown) { b.adolescence(); b.asked = new Set(h.asked); b.frames = new Map(h.frames); } if (h.sprouted) b.sprouted = h.sprouted; else b.sprouted = { words: 0, hip: 0, seq: 0, cer: 0 };
+    if (h.W > b.W) b.moreWords(h.W - b.W); if (h.H > b.H) b.moreMemory(h.H - b.H); if (h.born) { b.room = h.room; for (const n of ['seq', 'cer']) if (h.room[n]) { b.resize(n, b.R[n].n + h.room[n]); b.age[n] = new Float32Array(b.R[n].n); } for (const [x, y, at] of h.born.seq) b.born.seq.set(x * 65536 + y, at); for (const [x, y, z, at] of h.born.cer) b.born.cer.set((x * 65536 + y) * 65536 + z, at); } const { W, H } = b; if (h.grown) { b.adolescence(); b.asked = new Set(h.asked); b.frames = new Map(h.frames); } b.mind = h.mind || null; b.body = h.body || null; if (h.facets) { b.facets = h.facets; const n = h.facets.length * 2; if (n > b.R.prp.n) b.resize('prp', Math.ceil(n / 3000) * 3000); if (b.indexFacets) b.indexFacets(); } if (h.deep) { b.deep = true; b.ties = new Map(h.ties); if (h.wants) b.wants = new Map(h.wants); } if (h.sprouted) b.sprouted = h.sprouted; else b.sprouted = { words: 0, hip: 0, seq: 0, cer: 0 };
     b.words = h.words; b.moves = h.moves || []; b.id = new Map(h.words.map((w, i) => [w, i])); b.mood = h.mood; b.sleepy = h.sleepy; b.clock = h.clock; b.memories = h.memories; b.t = h.t; b.rng.s = h.rng;
-    b.heard.set(f32(W)); b.first.set(f32(W)); b.second.set(f32(W)); b.known.set(f32(W)); b.age.seq.set(f32(b.R.seq.n)); b.age.cer.set(f32(b.R.cer.n)); b.age.con.set(f32(W * 3)); if (h.v > 3) { b.age.ang.set(f32(ANG)); b.itch.set(f32(W)); } b.tag.set(f32(H)); b.used.set(u32(H)); b.free = b.used.reduce((n, x) => n + (x === 0), 0);
+    b.heard.set(f32(W)); b.first.set(f32(W)); b.second.set(f32(W)); b.known.set(f32(W)); b.age.seq.set(f32(b.R.seq.n)); b.age.cer.set(f32(b.R.cer.n)); b.age.con.set(f32(W * 3)); if (h.v > 3) { b.age.ang.set(f32(ANG)); b.itch.set(f32(W)); } if (h.deep) { b.origin.set(new Uint8Array(buf, o, H)); o += H + (4 - H % 4) % 4; } b.tag.set(f32(H)); b.used.set(u32(H)); b.free = b.used.reduce((n, x) => n + (x === 0), 0);
     for (const T of b.T) {
-      if ((T.name === 'gist' || T.name === 'query') && h.v < 4) continue;
+      if (((T.name === 'gist' || T.name === 'query') && h.v < 4) || (/^(bid|own|whose|see|will|reach)$/.test(T.name) && h.v < 5)) continue;
       const max = f32(1)[0], size = u32(1)[0], Int = h.v > 3 && u32(1)[0] ? Uint32Array : Uint16Array, B = Int.BYTES_PER_ELEMENT, np = T.n.length, al = x => x + (4 - x % 4) % 4;
       const n = new Int(buf, o, np); o += al(np * B); const to = new Int(buf, o, size); o += al(size * B); const w = new Uint8Array(buf, o, size); o += al(size);
       let p = 0; for (let i = 0; i < np; i++) if (n[i]) { const m = n[i], a = new Uint32Array(m + 4), v = new Float32Array(m + 4); for (let k = 0; k < m; k++, p++) { a[k] = to[p]; v[k] = (w[p] / 255) ** 2 * max; } T.to[i] = a; T.w[i] = v; T.n[i] = m; T.size += m; if (T.map) for (let k = 0; k < m; k++) T.map[i * T.post.n + a[k]] = k; }

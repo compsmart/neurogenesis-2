@@ -38,7 +38,7 @@ function build(regions) {
     }
     px.forEach((k, i) => { owner[k] = idx[seeds[lab[i]][0]]; });
   };
-  share(cortex, [['pfc', 26, 76], ['bro', 62, 118], ['seq', 160, 14, 0.62], ['vis', 280, 108], ['wer', 238, 116], ['ang', 212, 42, 1, 1.5], ['con', 150, 172, 0.7], ['hub', 92, 186]]);
+  share(cortex, [['pfc', 26, 76], ['bro', 62, 118], ['seq', 160, 14, 0.62], ['vis', 280, 108], ['wer', 238, 116], ['ang', 212, 42, 1, 1.5], ['prp', 122, 178, 0.9], ['eye', 262, 134], ['mot', 112, 20, 1.4], ['con', 150, 172, 0.7], ['hub', 92, 186]]);
   { core.sort((a, b) => (a % GW) - (b % GW)); let q = 0; const tot = need[idx.acc] + need[idx.str] + need[idx.amy]; for (const n of ['acc', 'str', 'amy']) { const m = Math.ceil(core.length * need[idx[n]] / tot); for (let e = Math.min(core.length, q + m); q < e; q++) owner[core[q]] = idx[n]; } }
   // line between regions, then the folds, take the leftover pixels
   const info = [], dots = regions.map((r, i) => {

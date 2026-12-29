@@ -29,13 +29,15 @@ input[type=text],textarea{width:100%;min-height:48px;padding:10px 14px;border:2p
 #see header .row{flex-wrap:nowrap}#see header button{padding:4px 10px;font-size:14px;border-width:1.5px}#see h1{white-space:nowrap;font-size:clamp(28px,8vw,38px)}
 #map{position:relative}
 #pic{position:relative;max-width:820px;margin:4px auto 0}
-#pic canvas{display:block;width:100%;image-rendering:pixelated}#cv{aspect-ratio:366/274;cursor:pointer}#ras{height:48px;margin-top:4px;background:var(--deep)}
+#pic canvas{display:block;width:100%;image-rendering:pixelated}#cv{aspect-ratio:366/274;cursor:pointer}#ras{height:42px;margin-top:4px;background:var(--deep)}
 #map span{position:absolute;transform:translate(-50%,-50%);font:400 14px/1 var(--px);color:#fff;text-shadow:0 0 3px #1f0d17,0 0 3px #1f0d17,0 1px 4px #1f0d17;pointer-events:none}
 #tip{position:absolute;left:8px;right:8px;bottom:56px;background:var(--milk);color:var(--night);border-radius:4px;padding:12px 14px;font-size:15px;line-height:1.35}
 #tip b{font:600 20px/1.1 var(--px);display:block}#tip p{margin:4px 0 10px}#tip button{font-size:15px}
 #voice{max-width:820px;margin:10px auto 0;min-height:88px}
 #phase{font-size:15px;color:var(--soft)}
 #say{font:400 clamp(24px,6.6vw,38px)/1.12 var(--px);color:var(--butter);min-height:1.12em;overflow-wrap:anywhere}#say.hear{color:var(--soft)}#say i{font-style:normal;color:#fff}
+#roombox{position:relative;max-width:820px;margin:4px auto 0}#room{display:block;width:100%;aspect-ratio:3/1;image-rendering:pixelated;background:var(--deep)}
+#thought{font-size:15px;color:var(--soft);min-height:1.5em;margin-top:4px}
 #talk{padding:18px max(4vw,16px) 26px}
 #ask{display:flex;gap:8px}#ask input{flex:1}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}.chips button{flex:none;border-width:1.5px;font-weight:600;padding:6px 12px}
@@ -48,13 +50,14 @@ input[type=text],textarea{width:100%;min-height:48px;padding:10px 14px;border:2p
   <div id="see">
     <header><h1>Lofi brain</h1><div class="row"><button id="speed">Normal speed</button><button id="snd">Sound off</button></div></header>
     <div id="pic"><div id="map"><canvas id="cv" width="366" height="274" role="img" aria-label="Pixel drawing of a brain. Each dot stands for a few nerve cells and lights up when they fire."></canvas></div><canvas id="ras" width="366" height="48" aria-hidden="true"></canvas><div id="tip" hidden></div></div>
-    <div id="voice"><div id="phase">Waking up…</div><div id="say" aria-live="polite"></div></div>
+    <div id="roombox" hidden><canvas id="room" role="img" aria-label="Its room, seen from above. The brain is the small pink creature."></canvas></div>
+    <div id="voice"><div id="phase">Waking up…</div><div id="say" aria-live="polite"></div><div id="thought"></div></div>
   </div>
   <div id="talk" class="coral">
     <form id="ask"><input id="msg" type="text" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="Talk to the brain" placeholder="Ask it or teach it"><button class="main" id="send">Send</button></form>
     <div id="next"></div>
     <div class="chips" id="chips"></div>
-    <div class="row" style="margin-top:8px"><button id="curious">Let it ask</button><button id="sleep">Let it sleep</button><span id="tired" style="font-size:15px"></span></div>
+    <div class="row" style="margin-top:8px"><button id="curious">Let it ask</button><button id="sleep">Let it sleep</button><button id="mix">Tidy its room</button><span id="tired" style="font-size:15px"></span></div>
     <ul id="log"></ul>
   </div>
 </div>
@@ -72,6 +75,7 @@ input[type=text],textarea{width:100%;min-height:48px;padding:10px 14px;border:2p
   <p id="age"></p>
   <div class="row"><button class="main" id="day">Live another day</button></div>
   <div id="dayres" aria-live="polite"></div>
+  <div id="foundbox" hidden style="margin-top:20px"><h3 class="mini">Found out by itself since you opened this</h3><ul id="found"></ul></div>
   <div id="grow"></div>
   <p style="margin-top:22px">The lines are averages of three lives each, all starting from the same ten-day-old. Without growth it keeps overwriting itself and even loses its childhood. One part did not earn its keep: letting it choose its own questions taught it slightly less than a teacher picking at random from a full answer sheet.</p>
   <details id="nums"><summary>The numbers behind the lines</summary><div></div></details>
@@ -79,15 +83,24 @@ input[type=text],textarea{width:100%;min-height:48px;padding:10px 14px;border:2p
 
 <style>
 #find{display:flex;gap:8px;max-width:520px}#find input{flex:1}
-#word{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 36px;margin-top:22px}#word h3{font:600 22px/1.1 var(--px);margin:0 0 8px}
+#word{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 36px;margin-top:22px}#word h3,.mini{font:600 22px/1.1 var(--px);margin:0 0 8px}#pictured{display:block;width:88px;height:88px;image-rendering:pixelated;background:var(--night);margin:0 0 10px}#found{margin:0;padding-left:18px}
 #word ul{list-style:none;margin:0;padding:0}#word li{padding:3px 0}.bar{display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:center}.bar i{display:block;height:14px;background:var(--night)}
 .bar button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:flex;align-items:center;overflow-wrap:anywhere}.bar button:focus-visible{outline:3px solid var(--night)}
 </style>
 <section class="band coral"><div class="in">
   <h2>Look inside a word</h2>
-  <p>This reads a word's synapses directly. Its own cells and the ones it shares with similar words blink in the picture above.</p>
-  <form id="find"><input id="wq" type="text" autocomplete="off" maxlength="20" aria-label="Word to look up" value="moon"><button class="main">Look</button></form>
+  <p>A word is more than its neighbors in a sentence. Each noun lights a bundle of property cells: what it is, what it does, where it lives. Words for things in the room also bring up a picture. Try “otter”, “ball” or “red”.</p>
+  <form id="find"><input id="wq" type="text" autocomplete="off" maxlength="20" aria-label="Word to look up" value="otter"><button class="main">Look</button></form>
   <div id="word"></div>
+</div></section>
+
+<style>
+#ties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 48px;margin-top:18px}#ties h3{font:600 22px/1.1 var(--px);margin:0 0 6px}#ties ul{list-style:none;margin:0;padding:0}#ties li{padding:7px 0;border-top:1px solid #5a3547}#ties b{color:var(--butter)}
+</style>
+<section class="band dark"><div class="in">
+  <h2>How things connect</h2>
+  <p>Marta is a nurse, so she works where nurses work. Marta has a cat, but that does not make her eat fish. Nobody gave it that rule. It tried following every kind of link, and learned from right and wrong answers which ones carry something over.</p>
+  <div id="ties"></div>
 </div></section>
 
 <style>
@@ -168,7 +181,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:
   </div>
 </div></section>
 
-<script src="brain.js"></script><script src="curriculum.js"></script><script src="school.js"></script><script src="world.js"></script><script src="life.js"></script><script src="atlas.js"></script><script src="migrate.js"></script>
+<script src="brain.js"></script><script src="curriculum.js"></script><script src="school.js"></script><script src="world.js"></script><script src="life.js"></script><script src="things.js"></script><script src="mind.js"></script><script src="room.js"></script><script src="atlas.js"></script><script src="migrate.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input[type=text],textarea').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i);if(e&&was[i]===a&&v(e)!==b){e.value=b;e.dispatchEvent(new Event('input',{bubbles:true}))}})})</script>
 </body></html>

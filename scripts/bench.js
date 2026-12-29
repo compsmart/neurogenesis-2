@@ -1,6 +1,6 @@
 'use strict';
 /* The same tests for every version.
-   node scripts/bench.js [v1|v2|v3|v4|all] [--brain file] [--misses] [--only "part of a test's name"] */
+   node scripts/bench.js [v1|v2|v3|v4|v5|all] [--brain file] [--misses] [--only "part of a test's name"] */
 const { engine, trained } = require('./load.js');
 const QUIZ = engine('v1').Curriculum.quiz, ODD = engine('v3').Curriculum.oddTest, NAMES = ['rex', 'bruno', 'misty', 'oscar', 'luna', 'ziggy', 'pepper', 'max', 'coco', 'toto', 'rufus', 'kiki'];
 const NEW = ['wug', 'dax', 'blick', 'fep', 'tove', 'gax', 'zib', 'plim', 'snark', 'florn', 'kleem', 'vorp'], LINKS = ['wug', 'dax', 'blick', 'fep', 'tove', 'gax', 'plim', 'florn', 'kleem', 'tass', 'norp', 'zib', 'splink', 'morv', 'trel', 'quim', 'brif', 'nurg', 'plost', 'vint', 'dorn', 'yark', 'gled', 'hask'];
@@ -35,7 +35,7 @@ function run(version, bytes, misses, only) {
   for (const [name, items] of Object.entries(TESTS)) {
     if (only && !name.includes(only)) { out[name] = [0, 0]; continue; }
     let k = 0; const bad = [];
-    for (const [teach, q, want] of items) { const x = Brain.load(bytes); for (const s of teach) go(x.turn(s)); const t = go(x.turn(q + '?')).text; if (right(t, want)) k++; else bad.push(`    ${teach.length ? teach.join('. ') + '. ' : ''}${q}?  ->  ${t}`); }
+    for (const [teach, q, want] of items) { const x = Brain.load(bytes); const say = s => go(x.deep && x.converse ? x.converse(s) : x.turn(s)); for (const s of teach) say(s); const t = say(q + '?').text; if (right(t, want)) k++; else bad.push(`    ${teach.length ? teach.join('. ') + '. ' : ''}${q}?  ->  ${t}`); }
     out[name] = [k, items.length]; if (misses && bad.length) console.log(`${version} ${name}\n${bad.join('\n')}`);
   }
   // cost: synaptic signals per answer, counted by wrapping the two functions every signal passes through
@@ -49,7 +49,7 @@ function run(version, bytes, misses, only) {
 module.exports = { run, TESTS };
 
 if (require.main === module) {
-  const which = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all', i = process.argv.indexOf('--brain'), file = i > 0 ? process.argv[i + 1] : undefined, o = process.argv.indexOf('--only'), only = o > 0 ? process.argv[o + 1] : null, list = which === 'all' ? ['v1', 'v2', 'v3', 'v4'] : [which];
+  const which = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all', i = process.argv.indexOf('--brain'), file = i > 0 ? process.argv[i + 1] : undefined, o = process.argv.indexOf('--only'), only = o > 0 ? process.argv[o + 1] : null, list = which === 'all' ? ['v1', 'v2', 'v3', 'v4', 'v5'] : [which];
   const res = list.map(v => run(v, trained(v, file), process.argv.includes('--misses'), only)), pc = ([k, n]) => `${Math.round(k / n * 100)}% (${k}/${n})`;
   const row = (a, l) => console.log(a.padEnd(44) + l.map(x => String(x).padStart(18)).join(''));
   row('', list); for (const t of Object.keys(TESTS)) if (res[0][t][1]) row(t, res.map(r => pc(r[t])));

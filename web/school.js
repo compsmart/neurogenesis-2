@@ -40,7 +40,7 @@ function* insight(b, puzzles, n, on) {
       const ev = r.trail[0][0], m = b.improvise(ev, 0.7), p = yield* b.ponder(r.ids, r.first, 0, { force: m, tired: 4 });
       if (p.stuck) continue;
       const ok = sound({ act: Brain.ACTIONS[p.a], words: p.mem ? p.mem.words.map(w => b.words[w]) : [] }, want, q);
-      b.learnFrom(p.trail, ok ? 1 : 0, 0.1); if (ok) b.diary.push([p.trail, 1]);
+      b.learnFrom(p.trail, ok ? 1 : 0, 0.1, null); if (ok) b.diary.push([p.trail, 1]);
       const born = b.tally(m, ev, ok, content, q); if (born && on) on(born, q);
     }
     b.mute.fill(0); b.hold = hold; b.qpairs = qp;
