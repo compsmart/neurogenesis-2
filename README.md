@@ -1,4 +1,12 @@
-# NeuroGenesis · Hybrid experiment
+# NeuroGenesis V8 · Learning lab
+
+**[What it can do](bio/README.md)** · [Conversation assessment](bio/CONVERSATION.md) · [GPU run](bio/results/vast.json) · [Experiment plan](bio/PLAN.md)
+
+Run `npm start` and open [the V8 lab](http://127.0.0.1:8080/bio8.html). For a standalone offline build, run `python bio/build.py` and open the HTML in the output directory. No external services are needed for conversation.
+
+V8 combines an experimental spiking association memory with Lofi, a fixed grammar and a route planner. It can learn a made-up noun, follow several class links, apply corrections and execute grounded commands. It loses track of ordinary conversational references. The 100M figure measures the size of an associative simulation on GPU. Its small curriculum touched 8,502 of those cells. This is a research prototype with a limited vocabulary and task set.
+
+## Hybrid experiment
 
 [Run the hybrid and inspect its results](experiment/README.md) · [Training plan](experiment/PLAN.md) · [Vast.ai evidence](experiment/results/evaluation.json)
 
