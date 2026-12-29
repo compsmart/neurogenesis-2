@@ -1,0 +1,9 @@
+# Browser senses test plan
+
+Start from V9 at 8afd3d0. Keep the earlier pages available. Train the new associative memory using decoded observations. Neither the media classifier nor its nearest-neighbour index receives filenames, URLs, captions or correct labels at test time. Captions may propose a lesson for a human to check. Report per-channel scores on actual decoded data. The test measures label transfer to fresh examples and does not establish understanding of arbitrary media.
+
+- Use Oxford-IIIT Pet, original trainval and test splits. Shuffle by seed 10517 and take 20 training and 40 test photos per species. Record the first example per class, then five and twenty. Compare fixed local colour and gradient measurements with a frozen MobileNet visual encoder with its classifier removed. Count every abstention against accuracy. Report the one-example result even if weak. Pretraining may already encode pet features.
+- Use the TensorFlow miniature Speech Commands excerpt with yes, no, left and right. Take 18 examples per word and 16 test examples from other speakers per word. Check speaker disjointness. Treat these as four learned sound patterns.
+- Use procedural silent video or video with non-musical sound to test multi-frame sensing. Test motion and simultaneous sound, and a held-out clip with a misleading filename.
+- Render a local webpage with multiple regions using Chromium. Crop the actual screenshot, record layout, computed style and visible text. Test contradictory captions and changed CSS. Program text is input data and must never be executed as a lesson.
+- Check untrained and silenced memories, correction, cross-modal recall, a checkpoint round trip, browser capture permissions, and the mobile and desktop interfaces. Retest the original versions. No paid compute required.
