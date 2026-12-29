@@ -1,0 +1,16 @@
+NGVERIFIED 86a9c8864c559cd80a11509957d123f367c3cb83 0eca1ecbefe5b3ae6602f01ab2e60b673de25219b2d8ae957476e2490cc96f78
+Trainer {'torch': '2.5.1+cu124', 'device': 'cuda', 'steps': 1200, 'batch': 2048, 'hardware': 'NVIDIA GeForce RTX 4060 Ti', 'cuda': '12.4', 'runs': []}
+31 4.01 [1200, 0.122003]
+71 3.374 [1200, 0.144615]
+151 3.165 [1200, 0.129817]
+NGSHA readout ffe6d2e3acb7abfc5b40f0503d1aac361edc10afc1bb6dd5917b31b222f1bfb9
+NGSHA training 5e32a1fcb90b34946157f8f103a453617a2ef56b33ecc067123dabed7e03f352
+original 3190 ms 0,0,0,0,0,0,0
+nativeCourse 6593 ms 0,0,0,0,0,0,0
+untrained 4454 ms 0,0,0,12,12,12,12
+hybrid 8487 ms 12,12,12,12,12,12,12
+fixed 8402 ms 12,12,12,12,12,12,12
+off 8466 ms 0,0,0,12,12,12,12
+hipOff 5476 ms 0,0,0,12,0,12,0
+NGSHA evaluation 14469ff1fbe591ebb7d44d1dd4dd36ce32581515b39b7c8a05cde266d86611e9
+NGDONE

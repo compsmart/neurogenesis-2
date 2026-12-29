@@ -1,0 +1,623 @@
+{
+  "node": "v22.14.0",
+  "readout": "ffe6d2e3acb7abfc5b40f0503d1aac361edc10afc1bb6dd5917b31b222f1bfb9",
+  "base": "b2d3b306ba75c7a2731de44fc423d17669c74959c44e3d2884a569820c2947b5",
+  "meta": {
+    "sha256": "72000315d5b40f9fda1c48efd344a14877db3835e849bb28e85946ee44f7dc86",
+    "cells": 324711,
+    "words": 1823,
+    "memories": 2624,
+    "synapses": 4131740,
+    "episodes": 144,
+    "replays": [
+      100,
+      100,
+      100,
+      100
+    ]
+  },
+  "retention": {
+    "before": {
+      "correct": 113,
+      "total": 120
+    },
+    "after": {
+      "correct": 112,
+      "total": 120
+    }
+  },
+  "conditions": {
+    "original": {
+      "first": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "unreliable": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        }
+      },
+      "afterSleep": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "unreliable": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 1,
+          "wrong": 11,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        }
+      }
+    },
+    "nativeCourse": {
+      "first": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "unreliable": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        }
+      },
+      "afterSleep": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "unreliable": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 0,
+          "wrong": 12,
+          "abstain": 0
+        }
+      }
+    },
+    "untrained": {
+      "first": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      },
+      "afterSleep": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      }
+    },
+    "hybrid": {
+      "first": {
+        "comparison": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "negative": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      },
+      "afterSleep": {
+        "comparison": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "negative": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      }
+    },
+    "fixed": {
+      "first": {
+        "comparison": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "negative": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      },
+      "afterSleep": {
+        "comparison": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "positive": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "negative": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      }
+    },
+    "off": {
+      "first": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      },
+      "afterSleep": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        }
+      }
+    },
+    "hipOff": {
+      "first": {
+        "comparison": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "positive": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "negative": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "unreliable": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "latest": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        },
+        "missing": {
+          "correct": 12,
+          "wrong": 0,
+          "abstain": 0
+        },
+        "class": {
+          "correct": 0,
+          "wrong": 0,
+          "abstain": 12
+        }
+      }
+    }
+  },
+  "navigation": [
+    {
+      "seed": 61826,
+      "before": {
+        "hit": 0,
+        "unknown": 343,
+        "total": 343,
+        "known": 0,
+        "shortest": 0
+      },
+      "learned": {
+        "hit": 343,
+        "unknown": 0,
+        "total": 343,
+        "known": 72,
+        "shortest": 343
+      },
+      "changed": {
+        "hit": 13,
+        "unknown": 0,
+        "total": 343,
+        "known": 72
+      },
+      "recovered": {
+        "hit": 343,
+        "unknown": 0,
+        "total": 343,
+        "known": 72
+      }
+    },
+    {
+      "seed": 61827,
+      "before": {
+        "hit": 0,
+        "unknown": 345,
+        "total": 345,
+        "known": 0,
+        "shortest": 0
+      },
+      "learned": {
+        "hit": 345,
+        "unknown": 0,
+        "total": 345,
+        "known": 72,
+        "shortest": 345
+      },
+      "changed": {
+        "hit": 11,
+        "unknown": 0,
+        "total": 345,
+        "known": 72
+      },
+      "recovered": {
+        "hit": 345,
+        "unknown": 0,
+        "total": 345,
+        "known": 72
+      }
+    },
+    {
+      "seed": 61828,
+      "before": {
+        "hit": 0,
+        "unknown": 334,
+        "total": 334,
+        "known": 0,
+        "shortest": 0
+      },
+      "learned": {
+        "hit": 334,
+        "unknown": 0,
+        "total": 334,
+        "known": 72,
+        "shortest": 334
+      },
+      "changed": {
+        "hit": 18,
+        "unknown": 0,
+        "total": 334,
+        "known": 72
+      },
+      "recovered": {
+        "hit": 334,
+        "unknown": 0,
+        "total": 334,
+        "known": 72
+      }
+    }
+  ],
+  "feedback": {
+    "paid": 2,
+    "subjects": [
+      "Roe1",
+      "Roe2"
+    ],
+    "answer": "Yes, Ava is faster than Kit."
+  }
+}

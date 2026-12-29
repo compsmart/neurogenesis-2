@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroGenesis · Hybrid lab</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#21131e;color:#ffefe5;font:16px/1.5 system-ui,sans-serif;--honey:#ffdf8a;--mint:#baf1d3;--rose:#fca594;--line:#563644;--muted:#dfc0c4}
+main{max-width:1100px;margin:auto;padding:20px 4%}header,.row,.stats{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header,.stats{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:15px}
+h1,h2,p{margin:0}h1{font:700 clamp(24px,4vw,36px)/1.3 monospace;letter-spacing:-1.5px}h2{font-size:19px;letter-spacing:-.2px}small,.caption{font:600 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase;color:var(--rose)}
+#status{color:var(--mint);font:14px/1.5 monospace}.stats{padding:20px 0}.stats span{color:var(--muted);font-size:14px}.stats b{font:600 22px monospace;color:var(--honey);margin-right:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}article{border:1px solid var(--line);background:#301d2b;border-radius:18px;padding:20px}
+button,input,textarea,select{font:inherit;color:inherit;padding:10px 12px;border-radius:9px;border:1px solid #815463;background:#442937}
+button,select{cursor:pointer;font-size:14px;font-weight:600}button:hover{background:#684255}button:disabled{opacity:.5;cursor:default}.primary{background:var(--honey);border-color:transparent;color:#342333}.primary:hover{background:#fff0c5}
+textarea{width:100%;background:#20121c;resize:vertical;min-height:78px;margin:12px 0 5px}textarea::placeholder{color:#c59fac}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}#messages{max-height:430px;overflow:auto;min-height:224px;padding-right:5px;scrollbar-color:var(--rose) #26151e}
+.msg{margin:15px 0;overflow-wrap:anywhere}.msg p{color:#ffefe5;font-size:17px}.me{background:#492b39;padding:10px 14px;border-radius:12px;margin-left:12%}.msg small{color:var(--mint)}.me small{color:var(--rose)}
+summary{cursor:pointer;color:var(--honey);font-size:14px;padding:6px 0}details p,.sub,li,footer{font-size:14px;color:var(--muted)}.sub{margin:6px 0 12px}
+hr{margin:17px 0;border:0;border-top:1px solid var(--line)}#patterns{max-height:245px;overflow:auto}.pattern{padding:8px 0 4px;font-size:14px;overflow-wrap:anywhere}.pattern b{color:var(--mint)}.bar{height:5px;border-radius:5px;background:#573647;overflow:hidden;margin:6px 0}.bar div{height:100%;background:var(--mint)}
+#prompt{margin:10px 0;color:var(--honey)}footer{margin:20px 0}a{color:var(--honey)}#path{margin:10px 0;overflow-wrap:anywhere}#world{margin-top:12px}#ready[hidden]{display:none}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{display:grid;grid-template-columns:1fr 1fr;padding:14px 0}.stats b{font-size:18px}article{padding:16px}#messages{min-height:120px;max-height:300px}button{padding:9px 11px}}
+</style></head>
+<body><main>
+<header><h1>NeuroGenesis <span style="color:var(--rose)">/ Hybrid</span></h1><div role="status" id="status">Waking the brain…</div></header>
+<div class="stats"><span><b id="cells">—</b>cells</span><span><b id="synapses">—</b>synapses</span><span><b id="facts">—</b>indexed facts</span><span><b id="rules">—</b>active rules</span></div>
+<div id="ready" class="grid" hidden>
+<article>
+<small>Conversation</small>
+<div id="messages" aria-live="polite"></div>
+<form id="send"><textarea id="text" placeholder="Teach a fact or ask a question…" aria-label="Teach a fact or ask a question" maxlength="5000" required></textarea>
+<div class="row"><button id="submit" class="primary">Send</button><button id="ask" type="button">Ask me</button><button id="sleep" type="button">Sleep</button><button id="save" type="button">Save</button></div></form>
+<div id="choice" hidden><p id="prompt"></p><div class="row"><button id="yes">Yes</button><button id="no">No</button></div></div>
+<hr><h2>Try an experiment</h2>
+<p class="sub">Each example teaches new facts, then asks the brain to use them.</p>
+<div class="row"><button id="compare">Compare heights</button><button id="move">Change a location</button><button id="inherit">Follow a chain</button></div>
+</article>
+<article>
+<small>Memory & reasoning</small><h2>Which patterns can it use?</h2>
+<div class="row" style="margin:10px 0"><label for="policy">Rule control</label>
+<select id="policy"><option value="learned">Spiking readout</option><option value="fixed">Fixed voting</option><option value="off">Disable rules</option></select></div>
+<p class="sub" id="how">The spiking readout estimates whether a pattern is reliable. Rules activate at 85%.</p>
+<details><summary>What are weights?</summary><p>Weights control how strongly a connection influences another cell. The Lofi brain changes connections locally and during sleep. A separate 16-cell readout uses weights learned on a GPU. The readout and English helpers were trained using backpropagation. There is no Transformer here.</p></details>
+<div id="patterns"></div>
+<hr><h2>Explore 24 rooms</h2>
+<p class="sub">Every new door becomes a memory in the same brain. Shift the doors to test recovery.</p>
+<div class="row"><button class="primary" id="explore">Explore 144 steps</button><button id="shift">Shift doors</button></div>
+<div class="row" id="world"><label for="goal">Goal</label><select id="goal"></select><button id="travel">Follow route</button></div>
+<div id="path"></div>
+<details><summary>How it works</summary><p>New facts must be retrieved through the simulated hippocampus. A grammar, a learned readout, evidence search and a route planner extend the original Lofi brain. Native answers can still be wrong. Save stores your session in this browser only. The command line also supports saving to disk.</p></details>
+</article>
+</div>
+<footer>Research build · Works locally · A few thousand short facts and a restricted English grammar. <button id="reset">Reset session</button></footer>
+</main>
+<!-- assets -->
+<script src="brain.js"></script>
+<script src="hybrid/adaptive/circuit.js"></script>
+<script src="hybrid/growth/world.js"></script>
+<script src="hybrid/gate.js"></script>
+<script src="hybrid/course.js"></script>
+<script src="hybrid/page.js"></script>
+</body></html>

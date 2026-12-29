@@ -1,4 +1,14 @@
-# Lofi brain
+# NeuroGenesis · Hybrid experiment
+
+[Run the hybrid and inspect its results](experiment/README.md) · [Training plan](experiment/PLAN.md) · [Vast.ai evidence](experiment/results/evaluation.json)
+
+Run **npm start** and open **http://127.0.0.1:8080/hybrid.html**, or use **npm run hybrid** in a terminal. The hybrid combines the growing Lofi brain with a restricted English reader, verified memory retrieval, rule induction and navigation. The native program remains available at the root of the web server.
+
+The hybrid uses no Transformer. Its original Lofi neurons learn locally. Its extra spiking readout and English helpers use offline gradient training. It answers a narrow set of questions and can be wrong, particularly when evidence is scarce. In the controlled rule test, a simple voting rule matched the learned readout.
+
+## Original Lofi brain
+
+The rest of this page describes the native v4 engine and its original benchmarks.
 
 A small simulated brain you can talk to. It learns a fact from one sentence, asks questions of its own, sleeps to file its memories, and works out its own ways of thinking through trial and error. When it runs short of room, it grows new cells: 60,897 on day 10 and 317,647 on day 50. There is no backpropagation and there are no dependencies.
 

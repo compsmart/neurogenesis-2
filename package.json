@@ -11,7 +11,12 @@
     "bench": "node scripts/bench.js",
     "amnesia": "node scripts/amnesia.js",
     "curious": "node scripts/curious.js",
-    "test": "node --test"
+    "test": "node --test",
+    "hybrid": "node scripts/hybrid.js",
+    "hybrid:train": "node experiment/checkpoint.js",
+    "hybrid:test": "node experiment/evaluate.js out/evaluation"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
