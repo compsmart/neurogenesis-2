@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroGenesis V10 · Perception lab</title>
+<style>
+:root{color-scheme:dark;--base:#09111c;--panel:#111e2d;--line:#2c3c50;--mint:#92f0d3;--muted:#adbbcd;--pale:#f1f6ff;--honey:#ffd79d;--lav:#c6b3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(70vw 65vh at 63% -10%,#20334a,transparent 86%),var(--base);font:15px/1.55 system-ui,sans-serif;color:var(--pale)}
+main{max-width:1240px;margin:auto;padding:22px clamp(14px,3.5vw,48px)}
+button,input,select,textarea{color:inherit;font:550 14px/1.4 system-ui;background:#1d2b40;border:1px solid #3a5068;border-radius:10px;padding:10px 13px}
+button,select,summary{cursor:pointer}
+input[type=text],input[type=url],textarea{background:#0b1523;font-weight:400;font-size:16px}textarea{resize:vertical;width:100%;display:block;margin:10px 0}
+button:hover,select:hover{border-color:var(--mint);background:#263950}
+input,select{max-width:100%}input[type=checkbox]{accent-color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.58;cursor:wait}.primary{background:var(--mint);color:#103a33;border-color:transparent;font-weight:700}.primary:hover{background:#b5f9e4}
+.ghost{background:transparent}.small{font-size:13px;padding:7px 10px}
+header,.line,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{margin:0 0 18px}
+h1,h2,p,h3{margin:0}h1{font-size:24px;letter-spacing:-1px}h2{font-weight:620;font-size:18px;letter-spacing:-.4px}h3{font-size:15px}
+h1 span{font-size:15px;letter-spacing:0;color:var(--mint);margin-left:3px}
+small,.badge,#status{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+#status{color:var(--mint)}#status:before{content:'●';margin-right:7px}
+.muted,footer,.hint,details p{font-size:13px;color:var(--muted)}
+#work{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+[hidden]{display:none!important}
+article,dialog{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:20px}
+article+article{margin-top:16px}
+#tabs{display:flex;align-items:center;gap:19px;border-bottom:1px solid var(--line);margin-bottom:14px}
+#tabs button{border:none;background:none;color:var(--muted);padding:0 0 11px;font-size:15px;border-radius:0;border-bottom:2px solid transparent}
+#tabs button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#stage{position:relative;display:flex;justify-content:center;align-items:center;height:clamp(245px,34vh,370px);background:radial-gradient(ellipse at center,#1a3446,#0a1421);overflow:hidden;border-radius:13px;border:1px solid #2f4357}
+#stage.choosing canvas{touch-action:none;cursor:crosshair}
+#stage small,#outline{pointer-events:none}
+#outline{position:absolute;border:2px solid var(--mint);background:#92f0d31a;box-shadow:0 0 0 1200px #09111c66}
+#cropbar{margin-top:8px}
+#examples{max-height:50vh;overflow:auto;margin-bottom:12px}
+#examples>div{display:grid;grid-template-columns:64px 1fr 110px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+#examples canvas{width:64px;height:58px;object-fit:contain}
+#examples span{font-size:13px;overflow-wrap:anywhere}
+#examples input{width:100%}
+#reviewResult{color:var(--honey)}
+#stage canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
+#kind,#frame{position:absolute;background:#0b1525dd;border:1px solid #40596b;border-radius:7px;padding:5px 9px}#kind{top:11px;left:11px;color:var(--mint)}#frame{bottom:11px;right:11px}
+#empty{text-align:center;max-width:280px;padding:15px}
+#stage.drag{outline:2px dashed var(--mint);outline-offset:-5px}
+#strip{display:flex;gap:7px;align-items:center;margin:12px 0}#strip button{padding:0;border-radius:8px;overflow:hidden;flex:1;border:2px solid transparent}
+#strip button[aria-pressed=true]{border-color:var(--mint)}#strip img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.source{margin:12px 0}.source input[type=url],#label,#question{flex:1}
+#notice{margin:9px 0;color:var(--honey);font-size:13px;overflow-wrap:anywhere}
+#stats{font:12px/1.6 ui-monospace,monospace;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+#screen{max-height:380px;overflow:auto}
+#scores{margin:10px 0 5px}#scores .line{font-size:14px;margin-top:8px}
+.track{height:6px;border-radius:20px;overflow:hidden;background:#26364b;margin:4px 0 7px}
+.track i{display:block;height:100%;background:var(--mint);border-radius:12px}
+#scores div:nth-child(n+3) i{background:#a69ade}
+#name{font-size:30px;letter-spacing:-1px;color:var(--mint);margin-top:8px;font-weight:620}
+#channels{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#channels button{padding:6px 10px;font-size:12px;border-radius:18px}
+#channels button[aria-pressed=true]{background:#204640;border-color:#599889;color:var(--mint)}
+#match,#selection{font-size:13px;color:var(--muted);margin-bottom:12px}
+#teach{margin-top:9px}
+#focus{color:var(--mint);font-size:13px}
+#chat{height:205px;overflow:auto;padding:0 8px 0 0;scrollbar-width:thin;margin:10px 0}
+.msg{margin:10px 0 14px;overflow-wrap:anywhere}.msg small{color:var(--mint)}
+.me{background:#233149;border-radius:13px 13px 4px 13px;margin-left:auto;width:fit-content;max-width:92%;padding:8px 12px}
+.me small{color:var(--lav)}.msg p{margin:3px 0;font-size:15px;white-space:pre-line}
+label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+details{margin-top:11px}details p,.source p{margin:8px 0}summary{font-weight:550;font-size:13px;color:var(--lav)}
+code,pre,#html,#css{font:13px/1.5 ui-monospace,monospace}pre{padding:12px;background:#0a1320;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:185px;overflow:auto}
+footer{margin:15px 0}a{color:var(--mint)}
+dialog{color:var(--pale);max-height:90vh;width:min(560px,94vw)}dialog::backdrop{background:#030b16c7}
+dialog p{padding:8px 0}
+#signal,#memstats{font:12px/1.5 ui-monospace,monospace;color:var(--muted)}
+#tools{gap:6px}
+#new{color:#ffd3b0}
+@media(max-width:920px){#work{grid-template-columns:1fr}article{padding:15px}#stage{height:250px}#chat{height:170px}#strip{max-width:560px}header{gap:13px}}
+@media(max-width:510px){main{padding:12px}#tabs{gap:12px}#tabs button{font-size:14px}#stage{height:204px}h1{font-size:21px}#strip{gap:3px}button,select{font-size:13px;padding:10px}.row{gap:7px}#upload{padding:9px}#label{flex-basis:120px}article{padding:13px}.source input{width:100%}#name{font-size:24px}}
+</style></head>
+<body><main>
+<header><div class="row"><svg width="37" height="35" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 15L17 6 33 13 32 28 18 35 5 24 5 15 32 28M5 24L33 13M17 6L18 35" fill="none" stroke="#82e6c8" stroke-width="1.5"/><g fill="#92f5d8"><circle cx="5" cy="15" r="4"/><circle cx="17" cy="6" r="4"/><circle cx="33" cy="13" r="4"/><circle cx="32" cy="28" r="4"/><circle cx="18" cy="35" r="4"/><circle cx="5" cy="24" r="4"/></g></svg>
+<h1>NeuroGenesis <span>V10</span></h1></div>
+<div class="row"><span id="status" role="status">Restoring memory…</span><button id="pause" class="ghost small" hidden>Pause</button><button id="memory" class="small" hidden>Memory</button></div></header>
+<div id="work" hidden>
+<section>
+<article>
+<nav id="tabs"><button data-tab="media" aria-pressed="true">Media</button><button data-tab="tab" aria-pressed="false">Browser</button><button data-tab="page" aria-pressed="false">Page</button><button data-tab="source" aria-pressed="false">Code &amp; CSS</button></nav>
+<div id="stage"><div id="empty"><h2>Drop a sample</h2><p class="hint">Images, audio, video, code and page snapshots</p></div><small id="kind" hidden></small><small id="frame" hidden></small><div id="outline" hidden></div></div>
+<div class="row" id="cropbar" hidden><button class="small ghost" id="crop">Select area</button><button class="small" id="full" hidden>Full view</button><span class="hint" id="crophelp">Focus on one object</span></div>
+<div id="stats"></div>
+<div id="notice" role="status"></div>
+<div class="source" id="media">
+<div id="strip"></div>
+<div class="line"><span class="hint">Eight test photos</span><button id="upload" class="primary">Open media</button></div>
+<input type="file" id="file" hidden>
+<p class="hint">Drop or paste a picture, open a clip, or enter a direct media link.</p>
+<form class="row" id="remote"><input type="url" id="link" placeholder="https://…/photo.jpg" aria-label="Direct media URL" required><button>Load URL</button></form>
+<p class="hint">If the site blocks direct access, use Browser to share its rendered view.</p>
+</div>
+<div class="source" id="tab" hidden>
+<h3>Sample a browser tab</h3><p class="hint">Choose a public tab in your browser’s sharing dialog. Include tab audio to sample sound. Each observation lasts about two seconds.</p>
+<div class="row"><button class="primary" id="share">Share tab</button><button id="stop" hidden>Stop sharing</button><label><input type="checkbox" id="follow">Keep sampling</label></div>
+<p class="hint">The lab processes the stream on this device. Stop sharing before switching to private content. For precise crops and computed styles, use the Page companion.</p>
+</div>
+<div class="source" id="page" hidden>
+<div class="line"><h3>Rendered page</h3><button id="loadpage">Open .ngpage</button></div>
+<p class="hint">Save a view with the Page Sample extension. Load it here to inspect the visible pixels, text, layout and CSS together.</p>
+<div id="regions" hidden>
+<select aria-label="Region" id="region"></select><p id="selection"></p>
+<pre id="markup"></pre>
+<div class="row"><button class="small" id="queue">Read simple sentences</button><button class="small" id="review" hidden>Review pictures</button></div>
+</div>
+</div>
+<div class="source" id="source" hidden>
+<h3>Static HTML &amp; CSS playground</h3>
+<textarea id="html" rows="3" spellcheck="false" aria-label="Markup or source code"><div class="card"><small>Field notes</small><h1>Ocean light</h1><p>Sea glass turns the sunlight green.</p></div></textarea>
+<textarea id="css" rows="4" spellcheck="false" aria-label="Stylesheet">.card { background: #153b4b; color: #90f3d0; padding: 54px; height: 360px; font-family: sans-serif; }
+h1 { font-size: 58px; margin: 14px 0; }</textarea>
+<div class="row"><button class="primary" id="render">Render &amp; observe</button><button id="readcode">Analyse as text</button></div>
+<p class="hint">Render a static subset, or compare code by tokens. Scripts and remote resources are excluded. Use Page for an actual site's computed styles.</p>
+</div>
+<hr><div class="line"><small>Image encoder</small><select id="mode" aria-label="Vision encoder"><option value="lens">MobileNet · pretrained</option><option value="visual">Edges &amp; colour · native</option></select></div>
+<details><summary>What is learned?</summary><p>The initial course contains 20 labelled cats, 20 dogs and 18 examples each of yes, no, left and right. The pictures above are held out. Labels come from local spiking memory. MobileNet supplies visual features only. Switch to the native path to bypass pretrained vision.</p>
+<p>The middle sampled frame supplies appearance, while time-ordered changes supply direction. The audio path analyses up to 12 seconds. It recognises short sound patterns. It does not transcribe speech.</p></details>
+</article>
+</section>
+<section>
+<article>
+<div class="line"><h2>Perception</h2><span id="signal"></span></div>
+<div id="channels"></div><small id="matchLabel">Closest learned category</small>
+<p id="name">Waiting for input</p><div id="scores"></div><p id="match"></p>
+<hr>
+<h3>Teach or correct this sample</h3>
+<form id="teach" class="row"><input id="label" type="text" maxlength="16" required aria-label="Noun or sound label" placeholder="One word, e.g. cat"><button class="primary">Learn</button></form>
+<p id="lesson" class="hint"></p>
+</article>
+<article>
+<div class="line"><h2>Conversation</h2><span id="focus"></span></div>
+<div id="chat" role="log" aria-live="polite"></div>
+<form id="talk" class="row"><input id="question" type="text" placeholder="Ask “Is it an animal?”" maxlength="500" required aria-label="Message"><button class="primary">Send</button></form>
+<div id="tools" class="row" style="margin-top:10px"><button class="small" id="describe">What do you see?</button><button class="small" id="explain">Why?</button><button class="small" id="sleep">Replay</button></div>
+<details><summary>More ways to teach</summary><p>Try “A kitten is a cat”, “A cat has whiskers” or “A bird can fly”. Name a picture, then ask about it. For unrecognised media the closest match can be wrong. Choose Memory to begin with no labelled samples.</p></details>
+</article>
+</section>
+</div>
+<footer>Local research prototype · Media and checkpoints stay on this device. Loading a URL contacts that site. Use your own or permitted media. The browser may slow down when hidden.<details><summary>Sources &amp; credits</summary><div id="credits"></div></details></footer>
+<dialog id="gallery">
+<div class="line"><h2>Teach from pictures</h2><button id="cancelReview">Close</button></div>
+<p class="hint">Check each crop. A short caption can suggest a name and can be wrong. Edit the labels and clear any you want to skip. Only labelled pictures will be learned.</p>
+<div id="examples"></div>
+<button class="primary" id="learnPage">Learn labelled pictures</button>
+<p id="reviewResult" role="status"></p>
+</dialog>
+<dialog id="archive"><div class="line"><h2>Memory</h2><button id="close">Close</button></div>
+<p id="memstats"></p><p class="hint">A checkpoint stores derived features, labels, recent conversation and V9 learning state. Raw media and shared streams are excluded. Native Lofi restarts from the original lobe. Import replaces this session.</p>
+<div class="row"><button id="save" class="primary">Save checkpoint</button><button id="load">Restore</button><input type="file" id="saved" accept=".json" hidden></div>
+<hr><p class="hint">Start fresh to teach your own categories from scratch. Save first if you want to keep this session.</p>
+<div class="row"><button id="new">New empty session</button><button id="reset">New course session</button></div>
+<p id="result"></p></dialog>
+</main>
+<script src="brain.js"></script>
+<script src="bio8.js"></script>
+<script src="v9/language.js"></script>
+<script src="v9/island.js"></script>
+<script src="v9/memory.js"></script>
+<script src="v9/mechanics.js"></script>
+<script src="v9/objects.js"></script>
+<script src="v9/mind.js"></script>
+<script src="v9/state.js"></script>
+<script src="senses/vision.js"></script>
+<script src="senses/sound.js"></script>
+<script src="senses/perception.js"></script>
+<script src="senses/source.js"></script>
+<script src="senses/media.js"></script>
+<script src="senses/regions.js"></script>
+<script src="senses/ui.js"></script>
+</body></html>

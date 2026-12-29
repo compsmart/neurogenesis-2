@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "NeuroGenesis · Page sample",
+  "description": "Save one visible page and its rendered regions for a local NeuroGenesis lesson.",
+  "version": "1.0.0",
+  "action": { "default_popup": "popup.html", "default_title": "Sample this page" },
+  "permissions": ["activeTab", "scripting"]
+}

@@ -1,0 +1,143 @@
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const fs=require('node:fs'),{pathToFileURL}=require('node:url');
+const target=process.argv[2]||'out/NeuroGenesis-V10.html',local=!target.startsWith('http');
+const dir='out/senses/';
+const visibleRegions=require('./extension/regions');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--disable-dev-shm-usage']});
+  try{
+    const p=await browser.newPage({viewport:{width:1300,height:1000},offline:local});
+    const errors=[];
+    p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
+    p.on('request',r=>{if(local&&/^https?:/.test(r.url()))errors.push(r.url());});
+    p.setDefaultTimeout(30000);
+    const last=()=>p.locator('#chat p').last().textContent();
+    const status=()=>p.waitForFunction(()=>!document.querySelector('#work').hidden && !document.querySelector('#status').textContent.includes('Processing'));
+    async function turn(s){await p.fill('#question',s);await p.press('#question','Enter');await status();return last();}
+    async function teach(noun){await p.fill('#label',noun);await p.click('#teach button');await status();assert.match(await last(),/Learned/);}
+    async function file(f){await p.setInputFiles('#file',f);await status();console.log('Media',await p.textContent('#kind'),await p.textContent('#stats'),await p.textContent('#notice'));}
+    async function channel(value){await p.locator('#channels').getByText(value,{exact:true}).click();}
+    const demo=JSON.parse(fs.readFileSync('web/senses/course.json')).demos;
+    await p.goto(local?pathToFileURL(target).href:target);
+    await status();
+    await p.screenshot({path:dir+'desk.png',fullPage:true});
+    console.log('Initial',await p.textContent('#name'),await p.textContent('#notice'));
+    assert.equal(await p.textContent('#name'),'Cat');
+    assert.match(await turn('What do you see?'),/cat/i);
+    assert.match(await turn('Is it an animal?'),/^Yes/);
+    await p.selectOption('#mode','visual');await status();
+    assert.equal(await p.inputValue('#mode'),'visual');
+    await p.selectOption('#mode','lens');await status();
+    await p.click('#strip button:nth-child(2)');await status();assert.equal(await p.textContent('#name'),'Dog');
+    await p.click('#crop');
+    const b=await p.locator('#stage canvas').boundingBox();
+    await p.mouse.move(b.x+.1*b.width,b.y+.15*b.height);await p.mouse.down();
+    await p.mouse.move(b.x+.8*b.width,b.y+.75*b.height);await p.mouse.up();await status();
+    assert.equal(await p.textContent('#kind'),'Area');
+    assert.ok(await p.locator('#stage canvas').evaluate(c=>c.width<190&&c.height<160));
+    await p.click('#full');await status();assert.equal(await p.textContent('#name'),'Dog');
+    await p.click('[data-tab="source"]');
+    await p.fill('#html','<style>p {font-size:40px}</style><p>Ocean</p><script>throw Error("ran")</script><img src="https://example.invalid/x">');
+    await p.fill('#css','p { color: white; padding: 110px; margin: 0; background: blue; }');
+    await p.click('#render');await status();console.log('Rendered',await p.textContent('#stats'),await p.textContent('#notice'));
+    assert.equal(await p.textContent('#kind'),'Source');
+    const before=await p.textContent('#stats');
+    await p.fill('#css','p { color: white; padding: 110px; margin: 0; background: red; }');
+    await p.click('#render');await status();
+    assert.notEqual(before.split(' · ')[0],(await p.textContent('#stats')).split(' · ')[0]);
+    await teach('card');
+    await p.fill('#html','function hello(name) { return name; }');await p.fill('#css','');
+    await p.click('#readcode');await status();assert.match(await p.textContent('#stats'),/hello/);
+    const page=await browser.newPage({viewport:{width:760,height:500},offline:true});
+    await page.setContent('<style>body{background:#1c3344;color:white} img{width:300px;height:300px}p{color:rgb(14,230,135)}</style><figure><img alt="dog" src="'+demo[0].src+'"><figcaption>Dog</figcaption></figure><p>A lunet is a cat.</p><img style="position:absolute;left:395px;top:50px" alt="A puppy" src="'+demo[1].src+'">');
+    const snap=await page.evaluate(visibleRegions);
+    assert.equal(snap.regions[0].caption,'dog');
+    snap.shot='data:image/jpeg;base64,'+(await page.screenshot({type:'jpeg',quality:90})).toString('base64');
+    await page.close();
+    // The browser supplies the two privileged APIs in a real install. Exercise
+    // the popup and its downloaded file here with the local fixture as input.
+    const companion=await browser.newPage({offline:true});
+    await companion.addInitScript(({shot,...result})=>{
+      const tab={id:91,windowId:3,url:'https://example.invalid/'};
+      window.chrome??={};
+      window.chrome.tabs={query:async()=>[tab],captureVisibleTab:async()=>shot};
+      window.chrome.scripting={executeScript:async()=>[{result}]};
+    },snap);
+    await companion.goto(pathToFileURL('senses/extension/popup.html').href);
+    await companion.click('#sample');await companion.waitForSelector('#preview');
+    const download=companion.waitForEvent('download');await companion.click('#save');
+    await (await download).saveAs(dir+'dog.ngpage');await companion.close();
+    assert.deepEqual(JSON.parse(fs.readFileSync(dir+'dog.ngpage')),snap);
+    await file(dir+'dog.ngpage');
+    await p.selectOption('#region','0');await status();
+    console.log('Wrong caption',await p.textContent('#selection'),'prediction',await p.textContent('#name'));
+    assert.equal(await p.textContent('#name'),'Cat');
+    await p.click('#review');await p.waitForSelector('#gallery[open]');
+    const inputs=p.locator('#examples input');assert.equal(await inputs.count(),2);
+    assert.equal(await inputs.first().inputValue(),'dog');
+    assert.equal(await inputs.last().inputValue(),'puppy');
+    await inputs.first().fill('lunet');
+    await p.click('#learnPage');await status();assert.match(await p.textContent('#notice'),/2 labelled/);
+    assert.equal(await p.textContent('#name'),'Lunet');
+    await p.selectOption('#region','3');await status();assert.equal(await p.textContent('#name'),'Puppy');
+    await p.selectOption('#region','2');await status();
+    assert.match(await p.textContent('#markup'),/rgb\(14, 230, 135\)/);
+    await p.click('#queue');await p.waitForTimeout(2300);
+    assert.match(await turn('Is a lunet an animal?'),/^Yes/);
+    await p.selectOption('#region','0');await status();
+    assert.match(await turn('Is it an animal?'),/^Yes/);
+    // Replace the native chooser with a generated MediaStream in this test.
+    await p.click('[data-tab="tab"]');
+    await p.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=360;c.height=200;
+      const ctx=c.getContext('2d'),sound=new AudioContext(),osc=sound.createOscillator();
+      const sink=sound.createMediaStreamDestination();
+      osc.frequency.value=830;osc.connect(sink);osc.start();
+      let i=0;
+      const draw=()=>{ctx.fillStyle='black';ctx.fillRect(0,0,360,200);ctx.fillStyle='lime';ctx.fillRect(10+i++%60*5,70,28,28);};
+      draw();
+      const clock=setInterval(draw,50);
+      Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async()=>{
+        const feed=c.captureStream(15);
+        feed.addTrack(sink.stream.getAudioTracks()[0].clone());window.feed=feed;return feed;
+      }});
+      window.stopTest=()=>{clearInterval(clock);osc.stop();sound.close();};
+    });
+    await p.click('#share');await status();
+    console.log('Shared stream',await p.textContent('#stats'),await p.textContent('#notice'));
+    assert.equal(await p.textContent('#kind'),'Shared view');
+    assert.match(await p.textContent('#channels'),/Sound/);
+    assert.ok(await p.evaluate(()=>feed.getTracks().every(t=>t.readyState==='ended')));
+    await p.check('#follow');await p.click('#share');await p.waitForSelector('#stop');
+    await p.click('#stop');await status();
+    assert.ok(await p.evaluate(()=>feed.getTracks().every(t=>t.readyState==='ended')));
+    await p.evaluate(()=>stopTest());
+    const plan=JSON.parse(fs.readFileSync(dir+'plan.json'));
+    const audio=plan.find(row=>row.part==='test'&&row.label==='yes');
+    await file({name:'wrong-label-no.wav',mimeType:'audio/wav',buffer:fs.readFileSync(dir+audio.file)});
+    assert.equal(await p.textContent('#kind'),'Audio');
+    assert.equal(await p.textContent('#name'),'Yes');
+    assert.match(await turn('What do you hear?'),/yes/i);
+    await file(dir+'first.webm');await channel('Motion');await teach('east');
+    assert.match(await p.textContent('#stats'),/7 frames · right/);
+    assert.match(await p.textContent('#channels'),/Sound/);
+    await file(dir+'other.webm');await channel('Motion');await teach('west');
+    await file(dir+'left.webm');await channel('Motion');assert.equal(await p.textContent('#name'),'East');
+    await p.setViewportSize({width:375,height:812});
+    await p.screenshot({path:dir+'mobile.png',fullPage:true});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.click('#memory');
+    const next=p.waitForEvent('download');await p.click('#save');
+    await (await next).saveAs(dir+'brain.json');
+    await p.click('#new');await status();
+    assert.equal(await p.textContent('#name'),'Unfamiliar');
+    await p.click('#memory');await p.setInputFiles('#saved',dir+'brain.json');await status();
+    await p.waitForSelector('#archive',{state:'hidden'});await channel('Motion');
+    assert.equal(await p.textContent('#name'),'East');
+    await p.click('#pause');
+    assert.match(await turn('Is a lunet an animal?'),/^Yes/);
+    assert.deepEqual(errors,[]);
+    console.log('Browser passed',target);
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

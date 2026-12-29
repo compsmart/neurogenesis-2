@@ -1,0 +1,570 @@
+{
+  "browser": "131.0.6778.0",
+  "total": 80,
+  "correct": {
+    "lens": 68,
+    "visual": 43
+  },
+  "trials": [
+    {
+      "source": "images/Siamese_59.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/pug_90.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Sphynx_223.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/boxer_31.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Sphynx_87.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/saint_bernard_5.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Maine_Coon_249.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/newfoundland_7.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Abyssinian_65.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/american_pit_bull_terrier_40.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Abyssinian_215.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/yorkshire_terrier_46.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Egyptian_Mau_96.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/english_cocker_spaniel_78.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Egyptian_Mau_59.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/english_setter_6.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Bombay_31.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/american_pit_bull_terrier_202.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Bombay_20.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/german_shorthaired_194.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/British_Shorthair_57.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/beagle_204.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Sphynx_99.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/miniature_pinscher_84.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Ragdoll_87.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/pomeranian_21.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Birman_86.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/samoyed_58.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Maine_Coon_266.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/japanese_chin_99.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Russian_Blue_237.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/boxer_30.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Ragdoll_59.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/miniature_pinscher_36.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Siamese_237.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/leonberger_94.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Abyssinian_22.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/staffordshire_bull_terrier_25.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Abyssinian_32.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/wheaten_terrier_4.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Maine_Coon_51.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/yorkshire_terrier_191.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Siamese_83.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/leonberger_54.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Sphynx_252.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/yorkshire_terrier_85.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Maine_Coon_268.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/samoyed_52.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Russian_Blue_263.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/english_cocker_spaniel_31.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/British_Shorthair_275.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/samoyed_8.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Egyptian_Mau_22.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/basset_hound_26.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Russian_Blue_32.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/havanese_93.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Persian_81.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/newfoundland_85.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Bombay_8.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/english_setter_93.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Siamese_90.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/american_pit_bull_terrier_23.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Sphynx_49.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/havanese_29.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/British_Shorthair_2.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/english_cocker_spaniel_7.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Egyptian_Mau_86.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/american_bulldog_93.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Maine_Coon_97.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/leonberger_19.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Persian_257.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/basset_hound_78.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/British_Shorthair_274.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/american_pit_bull_terrier_193.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/British_Shorthair_83.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "dog"
+    },
+    {
+      "source": "images/shiba_inu_65.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    },
+    {
+      "source": "images/Persian_262.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/english_setter_61.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "cat"
+    },
+    {
+      "source": "images/Maine_Coon_64.jpg",
+      "actual": "cat",
+      "caption": "dog",
+      "lens": "cat",
+      "visual": "cat"
+    },
+    {
+      "source": "images/english_setter_88.jpg",
+      "actual": "dog",
+      "caption": "cat",
+      "lens": "dog",
+      "visual": "dog"
+    }
+  ]
+}

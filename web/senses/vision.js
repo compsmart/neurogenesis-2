@@ -97,7 +97,7 @@ function retina(data){
     ...normalise(shade.map(v=>v-avg)).map(x=>x*.45)]));
   return {visual,mean:mean.map(v=>Math.round(v/y.length)),small:normalise(shade)};
 }
-// Displacement histograms from brightness changes. Retain order through time.
+// A direction histogram of successive foreground-centre displacements.
 function motion(frames){
   const vec=new Float32Array(16);
   const centers=frames.map(r=>{
@@ -114,7 +114,9 @@ function motion(frames){
     const [x,y]=centers[i],dx=x-centers[i-1][0],dy=y-centers[i-1][1];
     const dist=Math.hypot(dx,dy);
     vec[(Math.round((Math.atan2(dy,dx)+Math.PI)*8/Math.PI)+16)%16]+=dist;
-    for(let j=0;j<frames[i].length;j+=16)change+=Math.abs(frames[i][j]-frames[i-1][j]);
+    for(let j=0;j<frames[i].length;j+=16){
+      for(let c=0;c<3;c++)change+=Math.abs(frames[i][j+c]-frames[i-1][j+c])/3;
+    }
   }
   const dx=centers.at(-1)[0]-centers[0][0],dy=centers.at(-1)[1]-centers[0][1];
   const direction=Math.hypot(dx,dy)<10?'no clear direction':Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
