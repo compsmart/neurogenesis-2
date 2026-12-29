@@ -14,3 +14,9 @@ Start from the hybrid at 967ab1b on a separate branch. Preserve the original Lof
 Run all four abilities at 1, 5, 20 and 100 million cells on the same tasks. Measure allocated cells, active cells, event count, GPU memory and runtime separately. Apply the same high-interference stream to every size. Use generated independent associations, include probes of old and recent evidence, measure recall before and after sleep and record retained agent skills. Count only cells that actually spiked during learning as active. Do not extrapolate general intelligence from memory capacity. Report run failures and separate CPU smoke tests from CUDA evidence.
 
 No user documents enter the benchmark. The export for an interactive session should be a small, restorable subset, with the same answers verified against the large simulator.
+
+## Frozen run details
+
+Development seeds 911–913, evaluation seeds 81201–81203. Each explorer receives 256 actions before and 256 after a change. Food can only be obtained through a key, the gate and the vault. Query all eight ordinary starting rooms. For language, ground the vocabulary from individual captions and demonstrations of event order on one pair. Execute all 54 remaining ordered pairs in both word orders per world. The grammar is supplied. For verification, give each arm 96 labels among 384 subjects, of which 288 have already been taught, then correct 24 facts. Use seed 7219. The 32 strategy contexts use seed 421 and eight fresh choices each.
+
+Stress each network with 24 million additional associations in batches of up to 32,768. Report first and recent 4,096 at 100k, 1M, 5M, 24M insertions. The irreversible slow-contact removal test runs last. Activation counts include only spikes during plastic presentations, including replay. Freeze the portable checkpoint before the destructive tests. Compress the same state on CPU and compare its canonical cell digest with the GPU result.

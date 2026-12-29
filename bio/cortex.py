@@ -55,7 +55,7 @@ class Cortex:
         return early, late
 
     @torch.no_grad()
-    def present(self, cues, outcomes, reward=1., delay=1, replay=False):
+    def present(self, cues, outcomes, reward=1., delay=1, replay=False, correction=False):
         """A positive pulse follows an observed consequence or rewarded action.
         Reversed timing and negative reward depress the selected contact.
         A batch is one synchronous volley. Last input wins a within-batch collision.
@@ -96,6 +96,10 @@ class Cortex:
         self.target[idx] = dest
         self.adapt[idx] = self.adapt[idx]*.60 + .038
         self.seen[idx] = True
+        # A contradictory motor teaching pulse locally suppresses its
+        # superseded slow contact when the same fast contact is still active.
+        if correction:
+            self.slow[idx]=torch.where(grow,-1,self.slow[idx])
         if replay:
             stable = (new_w >= .85) & (dest >= 0) & (delta>0)
             self.slow[idx] = torch.where(stable,dest,self.slow[idx])
@@ -109,16 +113,20 @@ class Cortex:
         mask=first|second
         if self.silent:
             mask.zero_()
-        votes=torch.full_like(cells,-1)
-        if slow:
-            votes=self.slow[cells].long()
+        def pool(motors,allowed):
+            votes=torch.where(allowed,motors,-1)
+            support=((votes[:,:,None]==votes[:,None,:]) & (votes[:,:,None]>=0)).sum(2)
+            n,k=support.max(1)
+            return votes.gather(1,k[:,None]).squeeze(1).long(),n
+        n=torch.zeros(len(cells),dtype=torch.long,device=self.device)
+        labels=n-1
         if fast:
-            use=(self.target[cells]>=0)&(self.weight[cells]>=.35)
-            votes=torch.where(use,self.target[cells],votes)
-        votes=torch.where(mask,votes,-1)
-        support=((votes[:,:,None]==votes[:,None,:]) & (votes[:,:,None]>=0)).sum(2)
-        n,k=support.max(1)
-        labels=votes.gather(1,k[:,None]).squeeze(1)
+            labels,n=pool(self.target[cells],mask&(self.weight[cells]>=.35))
+        if slow:
+            other,m=pool(self.slow[cells],mask)
+            # A coherent fast response wins ties, allowing immediate corrections.
+            labels=torch.where(m>n,other,labels)
+            n=torch.maximum(n,m)
         return torch.where(n>=3,labels,-1),n
 
     def read(self, cues, **kw):
