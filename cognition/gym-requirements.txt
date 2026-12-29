@@ -1,0 +1,5 @@
+gymnasium==1.2.2
+minigrid==3.0.0
+pygame==2.6.1
+numpy>=1.26,<3
+torch==2.5.1
